@@ -9,10 +9,16 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | Pieza | Qué hace | Tipo |
 |---|---|---|
 | `protocolos/nucleo.md` | Seis reglas que se inyectan al empezar cada sesión | instrucción |
-| `/fabrica:ciclo` | Definir → planear → construir → verificar → revisar → aprender | instrucción |
-| `fabrica:revisor` | Agente que intenta refutar el cambio sin conocer el razonamiento del autor | instrucción |
-| `/fabrica:leccion` | Guarda lo aprendido en `.fabrica/lecciones.md`; se inyecta en cada sesión | instrucción |
-| Puerta de calidad | Si el código cambió, ejecuta las verificaciones antes de dejar terminar al agente y le devuelve los fallos | hook |
+| `/fabrica:ciclo` | Diseñar → criticar → construir → control de calidad → aprender. Une todo lo demás | instrucción |
+| `/fabrica:elefante` | Guarda objetivo, decisiones y estado en `.fabrica/trabajo/<rama>.md` | instrucción |
+| Memoria | Reinyecta ese archivo y las lecciones al iniciar, retomar y tras compactar | hook |
+| `fabrica:goldfish` | Subagente sin memoria que critica el diseño antes de construir | instrucción |
+| `/fabrica:tdd` | Rojo → verde → refactor | instrucción |
+| `/fabrica:codigo-limpio` | Criterios de clean code | instrucción |
+| `/fabrica:calidad` | Control de calidad con evidencia antes de entregar | instrucción |
+| `fabrica:revisor` | Subagente que intenta refutar el código sin conocer el razonamiento del autor | instrucción |
+| `/fabrica:leccion` | Guarda lo aprendido en `.fabrica/lecciones.md` | instrucción |
+| Puerta de calidad | Si el código cambió, ejecuta las verificaciones antes de dejar terminar al agente y le devuelve los fallos. Avisa una vez por sesión si cambió código y ninguna prueba | hook |
 | Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta | hook |
 
 ## Instalar
@@ -26,6 +32,15 @@ Requiere Python 3.9+ y git 2.31+, en macOS o Linux.
 Después, dentro de cada proyecto, ejecuta `/fabrica:iniciar` para detectar sus verificaciones y activar la puerta.
 
 Para probar cambios locales sin instalar: `claude --plugin-dir ./fabrica`.
+
+### Elefante y goldfish
+
+El patrón viene del [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) (EGM, Apache 2.0): quien tiene todo el contexto diseña, y lectores sin contexto critican. La fábrica trae una versión ligera y propia, que el agente usa solo, y le suma la memoria en disco. EGM es más completo, con aprobación humana en cada etapa. Conviene para diseños grandes y se instala aparte:
+
+```
+claude plugin marketplace add google/elephant-goldfish-model
+claude plugin install egm@egm
+```
 
 ## Afinar
 

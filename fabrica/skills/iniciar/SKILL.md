@@ -15,11 +15,16 @@ description: Prepara un proyecto para la fábrica creando .fabrica/config.json c
     "lint": "npm run lint",
     "pruebas": "npm test"
   },
+  "tdd": {
+    "codigo": ["src/*"],
+    "pruebas": ["tests/*", "*.test.*"]
+  },
   "tiempo_max": 300,
   "max_intentos": 3
 }
 ```
 
    `tiempo_max` son segundos en total (tope 840), repartidos por igual entre las verificaciones. La puerta corre cada vez que el agente termina con cambios, así que elige una selección rápida y deja lo lento para CI.
+   `tdd` es opcional: si cambia código y ninguna prueba, la puerta se lo recuerda al agente una vez por sesión. Los patrones se comparan con la ruta desde la raíz y `*` incluye subcarpetas. Ajústalos a la estructura real, o quítalo si el proyecto no tiene pruebas.
 4. Si no hay ninguna prueba, dilo y propón la primera, sobre el comportamiento más crítico. No la crees sin acuerdo.
 5. Resume qué quedó protegido y qué no. Recomienda versionar `.fabrica/`.

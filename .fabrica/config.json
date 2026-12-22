@@ -2,5 +2,9 @@
   "verificar": {
     "pruebas": "python3 -m unittest discover -s fabrica/tests"
   },
+  "tdd": {
+    "codigo": ["fabrica/hooks/*.py"],
+    "pruebas": ["fabrica/tests/*"]
+  },
   "tiempo_max": 120
 }

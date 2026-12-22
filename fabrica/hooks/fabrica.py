@@ -7,6 +7,7 @@
 
 Un error interno nunca bloquea al agente: se avisa y se deja pasar.
 """
+import fnmatch
 import json
 import os
 import re
@@ -20,6 +21,7 @@ from pathlib import Path
 
 RAIZ_PLUGIN = Path(__file__).resolve().parent.parent
 MAX_LECCIONES = 4000  # caracteres: las lecciones se pagan en cada sesión
+MAX_TRABAJO = 6000
 MAX_SALIDA = 4000
 MAX_INTENTOS = 3
 TIEMPO_MAX = 300
@@ -89,6 +91,16 @@ def inicio(entrada):
             texto = "[…recortado: el archivo es largo, conviene podarlo]\n" + texto[-MAX_LECCIONES:]
         partes.append("## Lecciones de este proyecto\n\n" + texto)
 
+    rama = git(raiz, "branch", "--show-current")
+    if rama:
+        relativa = f".fabrica/trabajo/{re.sub(r'[^A-Za-z0-9._-]', '-', rama)}.md"
+        if (raiz / relativa).is_file():
+            texto = (raiz / relativa).read_text(encoding="utf-8").strip()
+            if len(texto) > MAX_TRABAJO:
+                texto = texto[:MAX_TRABAJO] + "\n[…recortado: lee el archivo completo]"
+            partes.append(f"## Trabajo en curso (`{relativa}`)\n\nContrástalo con el código y git "
+                          f"antes de continuar; puede estar desactualizado.\n\n{texto}")
+
     if not (raiz / ".fabrica/config.json").is_file():
         partes.append("Este proyecto no tiene `.fabrica/config.json`: la puerta de calidad está "
                       "inactiva. Si vas a desarrollar aquí, sugiere una vez `/fabrica:iniciar`.")
@@ -99,7 +111,7 @@ def inicio(entrada):
         if actual:
             ruta = archivo_estado(raiz, entrada.get("session_id"))
             if not ruta.exists():
-                ruta.write_text(json.dumps({"verde": actual}))
+                ruta.write_text(json.dumps({"verde": actual, "base": git(raiz, "rev-parse", "HEAD")}))
     except OSError:
         pass
 
@@ -189,6 +201,20 @@ def ejecutar(comando, raiz, limite):
         return codigo == 0, f.read().decode("utf-8", "replace")[-MAX_SALIDA:] + nota
 
 
+def codigo_sin_pruebas(raiz, base, tdd):
+    """Archivos de código cambiados desde la base si no cambió ninguna prueba."""
+    cambiados = (git(raiz, "diff", "-z", "--name-only", "--diff-filter=AM", base) or "").split("\0")
+    nuevos = (git(raiz, "ls-files", "-z", "--others", "--exclude-standard") or "").split("\0")
+
+    def coincide(ruta, clave):
+        return any(fnmatch.fnmatch(ruta, patron) for patron in tdd.get(clave, []))
+
+    rutas = [r for r in cambiados + nuevos if r]
+    if any(coincide(r, "pruebas") for r in rutas):
+        return []
+    return [r for r in rutas if coincide(r, "codigo")]
+
+
 def puerta(entrada):
     raiz = raiz_proyecto(entrada)
     config = leer_json(raiz / ".fabrica/config.json")
@@ -216,12 +242,24 @@ def puerta(entrada):
 
     if not fallos:
         # Se recalcula: una verificación puede generar archivos o formatear.
-        ruta.write_text(json.dumps({"verde": huella(raiz)}))
+        base = estado.get("base")
+        nuevo = {"verde": huella(raiz), "base": base, "tdd_avisado": estado.get("tdd_avisado", False)}
+        sin_pruebas = []
+        if config.get("tdd") and base and not nuevo["tdd_avisado"]:
+            sin_pruebas = codigo_sin_pruebas(raiz, base, config["tdd"])
+            nuevo["tdd_avisado"] = bool(sin_pruebas)
+        ruta.write_text(json.dumps(nuevo))
+        if sin_pruebas:
+            return {"decision": "block", "reason": (
+                "Las verificaciones pasan, pero cambió código y ninguna prueba: "
+                + ", ".join(sin_pruebas[:10]) + ". Si cambió el comportamiento, añade una prueba "
+                "que falle sin tu cambio (fabrica:tdd). Si no hace falta, por ejemplo en un refactor "
+                "ya cubierto, o el usuario pidió no hacerlo, dilo en una frase y termina.")}
         return {"systemMessage": f"Fábrica: verificaciones en verde ({', '.join(verificar)})."}
 
     intento = estado.get("intentos", 0) + 1 if entrada.get("stop_hook_active") else 1
     sin_avance = intento > 1 and antes == estado.get("rojo")
-    nuevo = {"verde": estado.get("verde"), "rojo": antes, "intentos": intento}
+    nuevo = {**estado, "rojo": antes, "intentos": intento}
     if sin_avance or intento > config.get("max_intentos", MAX_INTENTOS):
         nuevo["avisado"] = antes
         ruta.write_text(json.dumps(nuevo))

@@ -57,6 +57,16 @@ class Inicio(Base):
         self.assertNotIn("VIEJA", c)
         self.assertNotIn("/fabrica:iniciar", c)
 
+    def test_reinyecta_el_trabajo_de_la_rama_actual(self):
+        self.git("checkout", "-qb", "claude/x")
+        self.escribir(".fabrica/trabajo/claude-x.md", "ESTE" + "x" * 7000 + "FINAL")
+        self.escribir(".fabrica/trabajo/otra.md", "AJENO")
+        c = self.contexto()
+        self.assertIn("ESTE", c)
+        self.assertIn("recortado", c)
+        self.assertNotIn("FINAL", c)
+        self.assertNotIn("AJENO", c)
+
 
 class Guardia(Base):
     def decide(self, comando):
@@ -135,6 +145,25 @@ class Puerta(Base):
             self.escribir("a.txt", f"mal {i}")
             resultados.append(self.bloquea(stop_hook_active=i > 0))
         self.assertEqual(resultados, [True, True, False])
+
+    TDD = {"codigo": ["src/*"], "pruebas": ["tests/*"]}
+
+    def test_tdd_recuerda_una_vez_si_faltan_pruebas(self):
+        self.configurar("true", tdd=self.TDD)
+        self.escribir("src/sub/ñ.py", "1")
+        self.commit()
+        self.assertIn("src/sub/ñ.py", self.hook("puerta")["reason"])
+        self.assertIsNone(self.hook("puerta", stop_hook_active=True))
+        self.escribir("src/b.py", "2")
+        self.assertFalse(self.bloquea())
+
+    def test_tdd_calla_si_hay_pruebas_o_no_hay_codigo(self):
+        self.configurar("true", tdd=self.TDD)
+        self.escribir("a.txt", "doc")
+        self.assertFalse(self.bloquea())
+        self.escribir("src/a.py", "1")
+        self.escribir("tests/t.py", "1")
+        self.assertFalse(self.bloquea())
 
     def test_corta_por_tiempo(self):
         self.configurar("sleep 30 & sleep 30", tiempo_max=1)
