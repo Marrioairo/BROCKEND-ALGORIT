@@ -1,0 +1,12 @@
+{
+  "name": "brockend",
+  "description": "Software factory: protocolos, ciclos y controles automáticos para agentes de desarrollo.",
+  "owner": { "name": "BROCKEND-ALGORIT" },
+  "plugins": [
+    {
+      "name": "fabrica",
+      "source": "./fabrica",
+      "description": "Protocolo de trabajo, ciclo de desarrollo y puerta de calidad que el agente no puede saltarse por descuido."
+    }
+  ]
+}

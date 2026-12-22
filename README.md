@@ -1,2 +1,48 @@
 # BROCKEND-ALGORIT
-rompiendo los algoritmos clásicos mediante computación cuántica 
+
+rompiendo los algoritmos clásicos mediante computación cuántica
+
+## La fábrica
+
+`fabrica` es un plugin de Claude Code que se inyecta en cualquier proyecto para que el agente trabaje con método. Combina dos cosas: instrucciones, que orientan al agente, y hooks, que se ejecutan aunque el agente se olvide de ellas.
+
+| Pieza | Qué hace | Tipo |
+|---|---|---|
+| `protocolos/nucleo.md` | Seis reglas que se inyectan al empezar cada sesión | instrucción |
+| `/fabrica:ciclo` | Definir → planear → construir → verificar → revisar → aprender | instrucción |
+| `fabrica:revisor` | Agente que intenta refutar el cambio sin conocer el razonamiento del autor | instrucción |
+| `/fabrica:leccion` | Guarda lo aprendido en `.fabrica/lecciones.md`; se inyecta en cada sesión | instrucción |
+| Puerta de calidad | Si el código cambió, ejecuta las verificaciones antes de dejar terminar al agente y le devuelve los fallos | hook |
+| Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta | hook |
+
+## Instalar
+
+Requiere Python 3.9+ y git 2.31+, en macOS o Linux.
+
+```
+/plugin install fabrica --marketplace Marrioairo/BROCKEND-ALGORIT
+```
+
+Después, dentro de cada proyecto, ejecuta `/fabrica:iniciar` para detectar sus verificaciones y activar la puerta.
+
+Para probar cambios locales sin instalar: `claude --plugin-dir ./fabrica`.
+
+## Afinar
+
+- **Una regla para todos los proyectos:** `fabrica/protocolos/nucleo.md`. Se paga en cada sesión, así que debe ser corta: si entra una regla, revisa cuál sale.
+- **Cómo se desarrolla:** `fabrica/skills/ciclo/SKILL.md`.
+- **Algo propio de un proyecto:** `.fabrica/` de ese proyecto.
+- **Algo que debe cumplirse siempre:** un hook o una verificación, no una frase.
+
+Sube `version` en `fabrica/.claude-plugin/plugin.json` con cada cambio que quieras distribuir, y prueba con:
+
+```
+python3 -m unittest discover -s fabrica/tests
+claude plugin validate fabrica
+```
+
+## Límites
+
+- La puerta ejecuta los comandos de `.fabrica/config.json`. Úsala solo en repositorios de confianza.
+- La puerta no es infalible: tras 3 intentos, o si el agente no avanza, lo deja terminar y avisa de que queda **en rojo**. Un error interno del hook tampoco bloquea.
+- La guardia protege de descuidos, no de un agente malintencionado: un script puede esquivarla. Protege también la rama principal en GitHub y repite las verificaciones en CI.

@@ -1,0 +1,6 @@
+{
+  "verificar": {
+    "pruebas": "python3 -m unittest discover -s fabrica/tests"
+  },
+  "tiempo_max": 120
+}
