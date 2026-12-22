@@ -8,7 +8,7 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 
 | Pieza | Qué hace | Tipo |
 |---|---|---|
-| `protocolos/nucleo.md` | Siete reglas que se inyectan al empezar cada sesión | instrucción |
+| `protocolos/nucleo.md` | Ocho reglas que se inyectan al empezar cada sesión | instrucción |
 | `/fabrica:ciclo` | Diseñar → criticar → construir → control de calidad → aprender. Une todo lo demás | instrucción |
 | `/fabrica:elefante` | Guarda objetivo, decisiones y estado en `.fabrica/trabajo/<rama>.md` | instrucción |
 | Memoria | Reinyecta ese archivo y las lecciones al iniciar, retomar y tras compactar | hook |
