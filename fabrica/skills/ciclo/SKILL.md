@@ -11,7 +11,7 @@ Pedido: $ARGUMENTS
 Cada fase tiene una condición de salida. Si no se cumple, no avances; si una fase demuestra que una anterior estaba mal, vuelve a ella.
 
 ## 1. Diseñar (elefante)
-Lee el código implicado y busca qué se puede reutilizar. En un bug, reprodúcelo aquí. Con la skill `fabrica:elefante`, escribe el archivo de trabajo: objetivo, criterios de aceptación observables, decisiones y plan. El plan va en rebanadas pequeñas que dejan el sistema funcionando; primero la que más incertidumbre elimina.
+Carga antes la guía de la especialidad si existe: `fabrica:mcp-y-plugins`, `fabrica:finanzas-cobol-rust`, `fabrica:agentes-ligeros` o `fabrica:ia-ciberseguridad`. Lee el código implicado y busca qué se puede reutilizar. En un bug, reprodúcelo aquí. Con la skill `fabrica:elefante`, escribe el archivo de trabajo: objetivo, criterios de aceptación observables, decisiones y plan. El plan va en rebanadas pequeñas que dejan el sistema funcionando; primero la que más incertidumbre elimina.
 
 **Salida:** cada criterio se comprueba con un comando o una observación concreta. Si falta una decisión que es del usuario, pregúntala ahora.
 

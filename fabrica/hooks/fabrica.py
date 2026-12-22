@@ -17,6 +17,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 RAIZ_PLUGIN = Path(__file__).resolve().parent.parent
@@ -212,7 +213,15 @@ def codigo_sin_pruebas(raiz, base, tdd):
     rutas = [r for r in cambiados + nuevos if r]
     if any(coincide(r, "pruebas") for r in rutas):
         return []
-    return [r for r in rutas if coincide(r, "codigo")]
+    codigo = [r for r in rutas if coincide(r, "codigo")]
+    if codigo and tdd.get("marcas"):  # pruebas dentro del propio archivo, como en Rust
+        diff = git(raiz, "diff", "-U0", "--no-color", "--no-ext-diff", base, "--", *codigo) or ""
+        agregadas = [l for l in diff.splitlines() if l.startswith("+")]
+        agregadas += [(raiz / r).read_text(encoding="utf-8", errors="replace")
+                      for r in codigo if r in nuevos]
+        if any(m in l for m in tdd["marcas"] for l in agregadas):
+            return []
+    return codigo
 
 
 def puerta(entrada):
@@ -233,10 +242,10 @@ def puerta(entrada):
     if antes == estado.get("avisado"):
         return {"systemMessage": "Fábrica: las verificaciones siguen en rojo (sin cambios desde el último aviso)."}
 
-    restante = min(config.get("tiempo_max", TIEMPO_MAX), TIEMPO_TOPE) / len(verificar)
+    fin = time.monotonic() + min(config.get("tiempo_max", TIEMPO_MAX), TIEMPO_TOPE)
     fallos = []
     for nombre, comando in verificar.items():
-        ok, salida = ejecutar(comando, raiz, restante)
+        ok, salida = ejecutar(comando, raiz, max(1, round(fin - time.monotonic())))
         if not ok:
             fallos.append(f"### {nombre}: `{comando}`\n{salida.strip()}")
 

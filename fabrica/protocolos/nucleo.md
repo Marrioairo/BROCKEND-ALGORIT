@@ -8,5 +8,6 @@ Reglas de trabajo para este proyecto. Las instrucciones del usuario y el CLAUDE.
 4. **Causa raíz.** Un bug se reproduce primero y se corrige donde nace. Si dos intentos fallan, detente, cuestiona la hipótesis y busca evidencia nueva.
 5. **Evidencia, no confianza.** Solo está hecho lo que se ejecutó y se vio funcionar. Informa lo que falló, lo que no se probó y lo que quedó pendiente.
 6. **Las pruebas no se negocian.** No se borran, omiten ni debilitan para pasar. Si una prueba está mal, explica por qué antes de cambiarla.
+7. **Lo del cliente se queda con el cliente.** Datos, credenciales, bitácoras y código de un proyecto no van a otro repositorio, a servicios externos, a pruebas ni a lecciones. Prueba con datos sintéticos.
 
 Tamaño del proceso: lo trivial se hace directamente. Para una funcionalidad, un bug no obvio o un cambio que cruce varios archivos, usa la skill `fabrica:ciclo`, que combina diseño con crítica independiente, TDD y control de calidad. Si el trabajo tiene varios pasos, guarda su estado con `fabrica:elefante`: la conversación se olvida, el archivo no. Si el usuario corrige tu forma de trabajar, o un error costó caro, usa `fabrica:leccion`.

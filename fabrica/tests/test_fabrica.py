@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -7,6 +8,16 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "hooks/fabrica.py"
+
+
+class Skills(unittest.TestCase):
+    def test_toda_referencia_a_una_pieza_existe(self):
+        plugin = SCRIPT.parent.parent
+        existentes = {p.parent.name for p in plugin.glob("skills/*/SKILL.md")}
+        existentes |= {p.stem for p in plugin.glob("agents/*.md")}
+        for archivo in [*plugin.rglob("*.md"), plugin.parent / "README.md"]:
+            for nombre in re.findall(r"fabrica:([a-z-]+)", archivo.read_text(encoding="utf-8")):
+                self.assertIn(nombre, existentes, archivo)
 
 
 class Base(unittest.TestCase):
@@ -164,6 +175,15 @@ class Puerta(Base):
         self.escribir("src/a.py", "1")
         self.escribir("tests/t.py", "1")
         self.assertFalse(self.bloquea())
+
+    def test_tdd_reconoce_pruebas_dentro_del_archivo(self):
+        self.escribir("src/viejo.rs", "fn a() {}\n#[test]\nfn t() {}\n")
+        self.configurar("true", tdd={**self.TDD, "marcas": ["#[test]"]})
+        self.escribir("src/viejo.rs", "fn b() {}\n#[test]\nfn t() {}\n")
+        self.assertTrue(self.bloquea())
+        self.hook("inicio", session_id="z")
+        self.escribir("src/nuevo.rs", "#[test]\nfn n() {}\n")
+        self.assertFalse(self.bloquea(session_id="z"))
 
     def test_corta_por_tiempo(self):
         self.configurar("sleep 30 & sleep 30", tiempo_max=1)

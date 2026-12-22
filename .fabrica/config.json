@@ -3,7 +3,7 @@
     "pruebas": "python3 -m unittest discover -s fabrica/tests"
   },
   "tdd": {
-    "codigo": ["fabrica/hooks/*.py"],
+    "codigo": ["fabrica/hooks/*.py", "fabrica/herramientas/*.py"],
     "pruebas": ["fabrica/tests/*"]
   },
   "tiempo_max": 120
