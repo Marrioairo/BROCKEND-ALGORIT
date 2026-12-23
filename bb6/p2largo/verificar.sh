@@ -9,7 +9,7 @@ LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
 T="$(mktemp -d)"; echo "directorio limpio: $T"
 git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" | tar -x -C "$T"
 D="$T/holdouts/$M/lean"
-MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase Axiomas"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
 
 echo "== 1. Los generadores reproducen los archivos byte a byte"

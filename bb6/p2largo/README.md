@@ -168,6 +168,11 @@ se llega al extremo lejano. Ambas son hipótesis.
    misma regla: el barrido en B cruza dígitos 0 y bloques x sin tocarlos y se detiene en el primer `1110`. Un 1 o un
    2 delante lo evita. Para cada d ≤ 5 y cada fila de cabeza (`t6f`, `t6t`, `t7`) se detienen exactamente los 2^d
    prefijos de 0 y x. En d = 6 la enumeración se corta por el tope.
+   **Demostrado para toda longitud** (`lean/MarBarrido.lean`; axiomas `propext`, `Quot.sound`). En estado B con
+   `1 0 0` a la izquierda, el barrido cruza un dígito 0 (`pasa0`, 7 pasos) o un bloque (`pasax`, 4 pasos) y vuelve
+   a la misma forma (`barrido`, por inducción). Sobre `1110` se detiene en 2 pasos (`para_1110`). Juntos dan
+   `alto_tras_ceros`. Lo que sigue calculado y sin demostrar es que el caso D-c llega a esa forma: eso sale del
+   árbol de `desf3.py`.
 4. **Ese alto es real** (`alto_concreto.txt`): la cinta `10 (1010)^k | 1 [D] 010 1110 …` se detiene para todo k
    probado (1 a 8) y cualquier contador detrás. Es el `halt_one_end` del otro equipo, ahora localizado. Sale de una
    región `0110` (P2 largo) que recibe una llamada y pasa a `1110`, seguida de un desbordamiento con respuesta D.
@@ -185,8 +190,8 @@ hipótesis de sitio es exactamente la capacidad de la cadena de tablas con `t2 f
 
 **Qué deja esto (corregido el 24 dic).** En el modelo por filas, y salvo las hipótesis de capacidad, la máquina se
 detiene **si y solo si** hay un desbordamiento con respuesta D en la fase c mientras el contador derecho lee
-`(0 | x)* 1110`. Es decir, ceros y bloques, y después el desfase `1110`. La regla está calculada hasta 5 tokens, no
-demostrada para toda longitud. Antes este README decía «`1110` pegado a la palabra»; eso era incorrecto.
+`(0 | x)* 1110`. Es decir, ceros y bloques, y después el desfase `1110`. El barrido está demostrado para toda longitud
+(`MarBarrido`); que el caso D-c entre en él está calculado en el modelo por filas. Antes este README decía «`1110` pegado a la palabra»; eso era incorrecto.
 
 ### Los desfases pegados viven poco (23 dic)
 
@@ -258,7 +263,7 @@ falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, MarBarrido, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
 Las medidas de `relectura/medidas/` se compilan con `gcc -O2`. Sus argumentos:
 - `transiciones N PASOS SEMILLA`;
