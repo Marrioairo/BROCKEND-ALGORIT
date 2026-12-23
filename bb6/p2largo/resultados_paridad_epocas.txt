@@ -1,0 +1,29 @@
+== ./paridad_epocas 9000 600000 21 2 5
+n3225 k4 desb 4 (hace 189) P2 num 1 bajo 1 paridad 1: 0001010001000100010101000100010101101101|011001010000  ult 10001000100010101010101010101000110010100000000000
+n8838 k3 desb 4 (hace 189) P2 num 1 bajo 1 paridad 1: 0001010001000100010101000100010101101101|011010101000  ult 10001000100010101010101010101000110101010000000000
+P2 6006
+desb 2 paridad previa 0 bajo 0: 368
+desb 2 paridad previa 2 bajo 0: 387
+desb 3 paridad previa 0 bajo 0: 4623
+desb 3 paridad previa 1 bajo 1: 2
+desb 3 paridad previa 2 bajo 0: 626
+== ./paridad_epocas 9000 600000 22 5 4
+P2 4778
+desb 2 paridad previa 0 bajo 0: 411
+desb 2 paridad previa 2 bajo 0: 406
+desb 3 paridad previa 0 bajo 0: 3447
+desb 3 paridad previa 2 bajo 0: 514
+== ./paridad_epocas 9000 600000 23 3 8
+P2 4793
+desb 2 paridad previa 0 bajo 0: 419
+desb 2 paridad previa 2 bajo 0: 401
+desb 3 paridad previa 0 bajo 0: 3450
+desb 3 paridad previa 2 bajo 0: 523
+== ./paridad_epocas 9000 600000 24 1 4
+n1264 k2 desb 4 (hace 189) P2 num 1 bajo 1 paridad 1: 0001010001000100010101000100010101101101|011010101000  ult 10001000100010101010101010101000110101010000000000
+P2 6425
+desb 2 paridad previa 0 bajo 0: 268
+desb 2 paridad previa 2 bajo 0: 420
+desb 3 paridad previa 0 bajo 0: 5095
+desb 3 paridad previa 1 bajo 1: 1
+desb 3 paridad previa 2 bajo 0: 641

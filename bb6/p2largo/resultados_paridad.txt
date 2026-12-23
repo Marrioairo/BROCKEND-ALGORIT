@@ -1,0 +1,44 @@
+== ./paridad 40000 30000 12 6 10 0 -1000
+desfase 0010 con x par 23481 impar 0
+desfase 0110 sin x par 22813 impar 0
+desfase 0110 con x par 22064 impar 0
+desfase 0010 sin x par 27899 impar 0
+desfase 1011 sin x par 185 impar 0
+desfase 0000 con x par 10388 impar 0
+desfase 0000 sin x par 13135 impar 0
+desfase 1011 con x par 123 impar 0
+otros 0
+P2 6309 bajo0 6309 bajo1 0 otra 0
+== ./paridad 40000 30000 13 6 10 25 -1000
+desfase 0010 sin x par 7357 impar 0
+desfase 0000 con x par 103160 impar 0
+desfase 1011 con x par 51774 impar 0
+desfase 0110 con x par 38830 impar 0
+desfase 0000 sin x par 8126 impar 0
+desfase 1011 sin x par 10781 impar 0
+desfase 0010 con x par 42434 impar 0
+desfase 0110 sin x par 7759 impar 0
+otros 0
+P2 4196 bajo0 4196 bajo1 0 otra 0
+== ./paridad 40000 30000 14 9 25 10 -1000
+desfase 1011 sin x par 10158 impar 0
+desfase 0110 con x par 71281 impar 0
+desfase 0010 sin x par 21693 impar 0
+desfase 0010 con x par 79395 impar 0
+desfase 1011 con x par 32571 impar 0
+desfase 0110 sin x par 17644 impar 0
+desfase 0000 sin x par 4424 impar 0
+desfase 0000 con x par 23887 impar 0
+otros 0
+P2 5627 bajo0 5627 bajo1 0 otra 0
+== ./paridad 40000 30000 15 12 6 30 -1000
+desfase 0110 sin x par 4928 impar 0
+desfase 0110 con x par 27298 impar 0
+desfase 1011 con x par 36775 impar 0
+desfase 0000 con x par 122077 impar 0
+desfase 0010 sin x par 4880 impar 0
+desfase 0010 con x par 26223 impar 0
+desfase 0000 sin x par 10222 impar 0
+desfase 1011 sin x par 8309 impar 0
+otros 0
+P2 3316 bajo0 3316 bajo1 0 otra 0
