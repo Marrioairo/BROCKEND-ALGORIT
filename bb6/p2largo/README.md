@@ -145,7 +145,31 @@ Ellos siguen otra vía: demostrar que la cadena nunca está casi llena (`lean/Fa
 
 Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requests, a los que no tengo acceso.
 
+## Verificar desde cero
+```
+LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
+```
+El script trabaja en un directorio temporal nuevo:
+- extrae del repositorio del otro equipo (commit `050be45`) la biblioteca y los archivos de la máquina;
+- comprueba que los generadores reproducen `MarVentana.lean` y `MarNaceReglas.lean` byte a byte;
+- comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
+- compila todo sin caché;
+- exige que los 19 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
+- repite los cálculos exhaustivos y los compara con los guardados.
+
+Resultado (23 dic 2026, clon limpio de esta rama, commit `26df173`): **todo OK**. Tarda unos 70 s. El verificador
+falla, como debe, si se le añade un `sorry` o un `axiom`.
+
+## Resumen de esta parte (cerrada)
+- **Demostrado:** el transitorio tras un desbordamiento con el contador derecho alineado, en 7 de 9 casos, deja el motor
+  en marcha y la derecha alineada o con un desfase de paridad par. Las hipótesis explícitas son:
+  - los protocolos de la cadena re-tipada;
+  - en D, una hipótesis de sitio;
+  - en D-c, que la cadena devuelta empiece por 0.
+- **No demostrado:** los casos F y C en la fase b, porque necesitan la forma de la cadena re-tipada (la relectura). No
+  está demostrado que las hipótesis se cumplan en la máquina real. **La máquina no queda decidida.**
+
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
