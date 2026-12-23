@@ -245,11 +245,11 @@ El script trabaja en un directorio temporal nuevo:
 - comprueba que los generadores reproducen `MarVentana.lean` y `MarNaceReglas.lean` byte a byte;
 - comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
 - compila todo sin caché;
-- exige que los 29 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
+- exige que los 34 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
 - repite los cálculos exhaustivos y los compara con los guardados.
 
-Resultado (23 dic 2026, clon limpio de esta rama, commit `f01a662`): **todo OK**, con 29 resultados en Lean y la
-relectura reproducida, incluida `desf2.py`. Tarda unos 100 s. El verificador
+Resultado (24 dic 2026, clon limpio de esta rama, commit `67a8557`): **todo OK**, con 34 resultados en Lean y la
+relectura reproducida, incluidas `desf2.py` y `desf3.py`. Tarda unos 2 minutos. El verificador
 falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Resumen de esta parte (cerrada)
