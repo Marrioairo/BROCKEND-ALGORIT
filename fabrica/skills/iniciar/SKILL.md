@@ -14,7 +14,7 @@ Destino: $ARGUMENTS (si está vacío, el proyecto actual).
    python3 "${CLAUDE_PLUGIN_ROOT}/herramientas/preparar.py" <ruta>
    ```
 
-   Usa `--perfil <nombre>` (repetible) si no detecta bien la tecnología. Añade `--autonomo` solo si el usuario quiere trabajar sin interrupciones: acepta ediciones de archivos sin preguntar.
+   Usa `--perfil <nombre>` (repetible) si no detecta bien la tecnología. Añade `--autonomo` solo si el usuario quiere trabajar sin interrupciones: acepta ediciones de archivos sin preguntar. Añade `--publico` si el repositorio es público. Si el proyecto lo programa otro equipo, usa `--revision`: solo se lee y se informa; salta los pasos 2 a 4 y no subas estos archivos al repositorio del equipo sin su acuerdo.
 2. **Contrasta lo generado con el proyecto real.** Es un punto de partida: mira CI, `Makefile` y la documentación. Ajusta comandos, carpetas de `tdd` y, en COBOL, el dialecto (`-std=`) y el formato (`-free`). En monorepos los manifiestos pueden estar en subcarpetas.
 3. **Ejecuta cada verificación.** Deja solo las que terminan solas, no modifican archivos, no tocan servicios externos y pasan hoy. Si una falla, muéstralo y pregunta qué hacer: una puerta que nace en rojo se acaba ignorando.
 4. Si no hay pruebas, dilo y propón la primera, sobre el comportamiento más crítico. No la crees sin acuerdo. En COBOL, compilar no prueba nada del negocio: propón pruebas de caracterización con `fabrica:finanzas-cobol-rust`.
@@ -23,5 +23,7 @@ Destino: $ARGUMENTS (si está vacío, el proyecto actual).
 ## Campos de `.fabrica/config.json`
 - `verificar`: nombre → comando. Corren cada vez que el agente termina con cambios; deja lo lento para CI.
 - `tdd` (opcional): si cambia `codigo` y ninguna de `pruebas`, avisa una vez por sesión. Los patrones se comparan con la ruta desde la raíz y `*` incluye subcarpetas. `marcas` son textos que, si aparecen en líneas nuevas, cuentan como prueba; sirve para pruebas dentro del propio archivo, como `#[test]` en Rust.
+- `modo`: `"revision"` bloquea editar, compilar y ejecutar pruebas, y apaga la puerta de calidad. Para proyectos que programa otro equipo.
+- `publico`: `true` pide confirmación antes de cada `git push`.
 - `tiempo_max`: segundos en total para todas las verificaciones (300 por defecto, tope 840).
 - `max_intentos`: rechazos seguidos antes de dejar terminar en rojo (3 por defecto).

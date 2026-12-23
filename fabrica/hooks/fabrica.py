@@ -2,7 +2,7 @@
 """Hooks de la fábrica. Solo biblioteca estándar.
 
   inicio   (SessionStart)  inyecta el protocolo y las lecciones del proyecto
-  guardia  (PreToolUse)    pide confirmación humana en acciones peligrosas
+  guardia  (PreToolUse)    pide confirmación humana en acciones peligrosas, públicas o con coste
   puerta   (Stop)          ejecuta las verificaciones si el código cambió
 
 Un error interno nunca bloquea al agente: se avisa y se deja pasar.
@@ -27,6 +27,24 @@ MAX_SALIDA = 4000
 MAX_INTENTOS = 3
 TIEMPO_MAX = 300
 TIEMPO_TOPE = 840  # por debajo del timeout del hook (900 s)
+MODO_REVISION = """## Modo revisión
+
+Este proyecto lo programa otro equipo. Tu trabajo es revisar código y arquitectura: lee, razona y \
+entrega hallazgos con `archivo:línea`, consecuencia y arreglo propuesto. No edites el código, no \
+compiles y no ejecutes pruebas; si un hallazgo necesita ejecución para confirmarse, márcalo como no \
+verificado y di qué debe ejecutar el equipo. Las reglas de TDD y evidencia se aplican a lo que \
+revisas: comprueba que existan pruebas y que cubran el cambio."""
+
+# Programa -> subcomandos; None significa cualquiera.
+PUBLICAN = {"npm": {"publish"}, "pnpm": {"publish"}, "yarn": {"publish"}, "cargo": {"publish"},
+            "twine": {"upload"}, "docker": {"push"}, "gem": {"push"}}
+COMPILAN = {"go": {"build", "test", "run", "vet", "generate", "install"},
+            "cargo": {"build", "test", "run", "check", "clippy", "bench", "install", "doc"},
+            "npm": {"install", "i", "ci", "run", "test", "start", "exec"},
+            "pnpm": {"install", "i", "run", "test", "start", "exec"},
+            "docker": {"build", "run", "compose"},
+            **dict.fromkeys(("cobc", "rustc", "gcc", "cc", "clang", "javac", "make", "cmake", "npx", "yarn",
+                             "pytest", "mvn", "gradle", "dotnet"))}
 
 
 # --- utilidades -------------------------------------------------------------
@@ -79,11 +97,31 @@ def leer_json(ruta):
     return datos
 
 
+def config_tolerante(raiz):
+    """La configuración, o vacía si está rota: un JSON inválido no debe apagar los demás controles."""
+    try:
+        return leer_json(raiz / ".fabrica/config.json")
+    except (OSError, ValueError):
+        return {}
+
+
 # --- SessionStart -----------------------------------------------------------
 
 def inicio(entrada):
     raiz = raiz_proyecto(entrada)
     partes = [(RAIZ_PLUGIN / "protocolos/nucleo.md").read_text(encoding="utf-8").strip()]
+
+    partes.append((RAIZ_PLUGIN / "protocolos/acuerdo.md").read_text(encoding="utf-8").strip())
+    revision = config_tolerante(raiz).get("modo") == "revision"
+    if revision:
+        partes.append(MODO_REVISION)
+
+    pendientes = raiz / ".fabrica/pendientes.md"
+    if pendientes.is_file():
+        texto = pendientes.read_text(encoding="utf-8").strip()
+        if len(texto) > MAX_LECCIONES:
+            texto = texto[:MAX_LECCIONES] + "\n[…recortado: lee el archivo completo]"
+        partes.append("## Pendientes del usuario (`.fabrica/pendientes.md`)\n\n" + texto)
 
     lecciones = raiz / ".fabrica/lecciones.md"
     if lecciones.is_file():
@@ -139,14 +177,62 @@ def segmentos(comando):
         yield actual
 
 
-def riesgo_git(palabras):
-    while palabras and re.match(r"^\w+=", palabras[0]):
-        palabras = palabras[1:]
-    if not palabras or os.path.basename(palabras[0]) != "git":
-        return None
-    args = palabras[1:]
-    while args and args[0].startswith("-"):  # opciones globales: -C ruta, -c clave=valor…
+def sin_envoltorio(palabras):
+    """Quita asignaciones y lanzadores: `A=1 timeout 60 go test` -> `go test`."""
+    while palabras:
+        nombre = os.path.basename(palabras[0])
+        if re.match(r"^\w+=", palabras[0]):
+            palabras = palabras[1:]
+        elif nombre in ("env", "timeout", "sudo", "nohup", "time", "command", "exec", "nice"):
+            palabras = palabras[1:]
+            while palabras and re.match(r"^(-|\d)", palabras[0]):
+                palabras = palabras[1:]
+        else:
+            return [nombre, *palabras[1:]]
+    return []
+
+
+def coincide_programa(palabras, tabla):
+    if not palabras or palabras[0] not in tabla:
+        return False
+    subcomandos = tabla[palabras[0]]
+    return subcomandos is None or any(p in subcomandos for p in palabras[1:3])
+
+
+def compila(palabras):
+    if palabras and re.match(r"^python[\d.]*$", palabras[0]):
+        return palabras[1:2] == ["-m"] and palabras[2:3] in (["pytest"], ["unittest"])
+    return coincide_programa(palabras, COMPILAN)
+
+
+def argumentos_git(palabras):
+    """Subcomando y argumentos de git, sin las opciones globales: -C ruta, -c clave=valor…"""
+    args = palabras[1:] if palabras[:1] == ["git"] else []
+    while args and args[0].startswith("-"):
         args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    return args
+
+
+def riesgo_externo(palabras, publico):
+    """Lo que gasta o sale a la vista de otros."""
+    if not palabras or "--dry-run" in palabras:
+        return None
+    programa, resto = palabras[0], palabras[1:]
+    if programa == "claude" and {"-p", "--print"} & set(resto):
+        return "lanza otro agente y gasta la cuota o el dinero del usuario"
+    if coincide_programa(palabras, PUBLICAN):
+        return "publica fuera de este equipo"
+    if programa == "gh":
+        if resto[:2] in (["release", "create"], ["gist", "create"]) or "--public" in resto or (
+                "--visibility=public" in resto or "--visibility public" in " ".join(resto)):
+            return "publica en GitHub"
+    if publico and argumentos_git(palabras)[:1] == ["push"]:
+        return "sube cambios a un repositorio público"
+    return None
+
+
+def riesgo_git(palabras):
+    args = argumentos_git(palabras)
     if not args:
         return None
     sub, resto = args[0], args[1:]
@@ -169,20 +255,32 @@ def riesgo_git(palabras):
 
 def guardia(entrada):
     datos = entrada.get("tool_input") or {}
-    motivo = None
+    raiz = raiz_proyecto(entrada).resolve()
+    config = config_tolerante(raiz)
+    revision = config.get("modo") == "revision"
+    motivo, prohibido = None, None
+    ruta = datos.get("file_path") or datos.get("notebook_path")
     if entrada.get("tool_name") == "Bash":
         try:
-            motivo = next(filter(None, map(riesgo_git, segmentos(datos.get("command", "")))), None)
+            comandos = [sin_envoltorio(s) for s in segmentos(datos.get("command", ""))]
         except ValueError:  # comillas que shlex no entiende
-            pass
-    elif datos.get("file_path"):
-        config = (raiz_proyecto(entrada) / ".fabrica/config.json").resolve()
-        if config.is_file() and Path(datos["file_path"]).resolve() == config:
-            motivo = "cambia las verificaciones que controlan la calidad de este proyecto"
-    if motivo:
+            comandos = []
+        if revision and any(map(compila, comandos)):
+            prohibido = "en modo revisión no se compila ni se ejecutan pruebas"
+        for c in comandos:
+            motivo = motivo or riesgo_git(c) or riesgo_externo(c, config.get("publico"))
+    elif ruta:
+        ruta = Path(ruta).resolve()
+        carpeta = raiz / ".fabrica"
+        if ruta == carpeta / "config.json":
+            if ruta.is_file():
+                motivo = "cambia las verificaciones que controlan la calidad de este proyecto"
+        elif revision and raiz in ruta.parents and carpeta not in ruta.parents:
+            prohibido = "en modo revisión no se edita el código: propón el cambio en el informe"
+    if motivo or prohibido:
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
-                                       "permissionDecision": "ask",
-                                       "permissionDecisionReason": f"Fábrica: {motivo}."}}
+                                       "permissionDecision": "deny" if prohibido else "ask",
+                                       "permissionDecisionReason": f"Fábrica: {prohibido or motivo}."}}
 
 
 # --- Stop -------------------------------------------------------------------
@@ -228,7 +326,7 @@ def puerta(entrada):
     raiz = raiz_proyecto(entrada)
     config = leer_json(raiz / ".fabrica/config.json")
     verificar = config.get("verificar") or {}
-    if not verificar:
+    if not verificar or config.get("modo") == "revision":
         return None
     antes = huella(raiz)
     if not antes:

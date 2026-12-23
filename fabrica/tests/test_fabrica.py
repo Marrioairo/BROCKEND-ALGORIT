@@ -60,6 +60,23 @@ class Inicio(Base):
         self.assertIn("Protocolo de la fábrica", c)
         self.assertIn("/fabrica:iniciar", c)
 
+    def test_inyecta_el_acuerdo_de_trabajo(self):
+        self.assertIn("Acuerdo de trabajo", self.contexto())
+
+    def test_avisa_del_modo_revision(self):
+        self.escribir(".fabrica/config.json", "{}")
+        self.assertNotIn("Modo revisión", self.contexto())
+        self.escribir(".fabrica/config.json", '{"modo": "revision"}')
+        self.assertIn("Modo revisión", self.contexto())
+
+    def test_inyecta_los_pendientes(self):
+        self.escribir(".fabrica/pendientes.md", "- [ ] LLAMAR")
+        self.assertIn("LLAMAR", self.contexto())
+
+    def test_config_rota_no_impide_inyectar_el_protocolo(self):
+        self.escribir(".fabrica/config.json", "{roto")
+        self.assertIn("Protocolo de la fábrica", self.contexto())
+
     def test_inyecta_lecciones_recortadas(self):
         self.escribir(".fabrica/config.json", "{}")
         self.escribir(".fabrica/lecciones.md", "VIEJA" + "x" * 5000 + "NUEVA")
@@ -96,6 +113,43 @@ class Guardia(Base):
                   "git restore --staged .", "echo 'sin cerrar", "git", ""):
             self.assertIsNone(self.decide(c), c)
 
+    def test_pregunta_antes_de_publicar_o_gastar(self):
+        for c in ("npm publish", "cargo publish --dry-run=false", "twine upload dist/*", "gh release create v1",
+                  "gh repo create x --public", "gh repo edit --visibility public", "gh gist create a.txt",
+                  "docker push x/y", "claude -p 'haz algo'", "timeout 60 claude --print hola",
+                  "cd x && env A=1 claude --model opus -p hola"):
+            self.assertEqual(self.decide(c), "ask", c)
+        for c in ("npm run build", "gh repo create x --private", "gh release list", "claude plugin validate .",
+                  "docker build .", "echo 'npm publish'", "timeout", "env"):
+            self.assertIsNone(self.decide(c), c)
+
+    def test_en_un_repositorio_publico_subir_es_publicar(self):
+        self.assertIsNone(self.decide("git push origin rama"))
+        self.escribir(".fabrica/config.json", '{"publico": true}')
+        self.assertEqual(self.decide("git push origin rama"), "ask")
+        self.assertEqual(self.decide("git -C /x push"), "ask")
+        for c in ("git push --dry-run", "git status", "git log --grep push", "git stash push"):
+            self.assertIsNone(self.decide(c), c)
+
+    def test_en_modo_revision_no_se_edita_ni_se_compila(self):
+        self.escribir(".fabrica/config.json", '{"modo": "revision"}')
+        for c in ("go test ./...", "cargo build", "cobc -x a.cbl", "npm install", "make", "python3 -m pytest",
+                  "cd x && timeout 9 go run ."):
+            self.assertEqual(self.decide(c), "deny", c)
+        for c in ("git diff main", "grep -rn x .", "cat Makefile", "go version"):
+            self.assertIsNone(self.decide(c), c)
+        self.assertEqual(self.decide("git push --force"), "ask")
+
+        def editar(herramienta, clave, ruta):
+            r = self.hook("guardia", tool_name=herramienta, tool_input={clave: str(ruta)})
+            return r and r["hookSpecificOutput"]["permissionDecision"]
+        self.assertEqual(editar("Edit", "file_path", self.repo / "a.txt"), "deny")
+        self.assertEqual(editar("Write", "file_path", self.repo / "nuevo.go"), "deny")
+        self.assertEqual(editar("NotebookEdit", "notebook_path", self.repo / "a.ipynb"), "deny")
+        self.assertIsNone(editar("Write", "file_path", self.repo / ".fabrica/trabajo/revision.md"))
+        self.assertIsNone(editar("Write", "file_path", self.repo.parent / "informe.md"))
+        self.assertEqual(editar("Write", "file_path", self.repo / ".fabrica/config.json"), "ask")
+
     def test_protege_config_existente(self):
         def editar(ruta):
             return self.hook("guardia", tool_name="Write", tool_input={"file_path": str(self.repo / ruta)})
@@ -119,6 +173,12 @@ class Puerta(Base):
         self.assertIsNone(self.hook("puerta"))
         self.configurar("false")
         self.assertIsNone(self.hook("puerta"))
+
+    def test_en_modo_revision_no_ejecuta_nada(self):
+        self.configurar("touch .git/corrio; false", modo="revision")
+        self.escribir("a.txt", "2")
+        self.assertIsNone(self.hook("puerta"))
+        self.assertFalse((self.repo / ".git/corrio").exists())
 
     def test_cambios_previos_a_la_sesion_no_cuentan(self):
         self.configurar("false")

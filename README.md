@@ -9,6 +9,7 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | Pieza | Qué hace | Tipo |
 |---|---|---|
 | `protocolos/nucleo.md` | Ocho reglas que se inyectan al empezar cada sesión | instrucción |
+| `protocolos/acuerdo.md` | Acuerdo de trabajo: plan completo sin preguntar paso a paso, qué se pregunta siempre, hechos separados de inferencias, un solo servidor, pendientes y entregables | instrucción |
 | `/fabrica:ciclo` | Diseñar → criticar → construir → control de calidad → aprender. Une todo lo demás | instrucción |
 | `/fabrica:elefante` | Guarda objetivo, decisiones y estado en `.fabrica/trabajo/<rama>.md` | instrucción |
 | Memoria | Reinyecta ese archivo y las lecciones al iniciar, retomar y tras compactar | hook |
@@ -23,7 +24,9 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | `/fabrica:agentes-ligeros` | Guía para agentes en Go o Rust sobre bases de datos y bitácoras | instrucción |
 | `/fabrica:ia-ciberseguridad` | Guía para mejorar IA de ciberseguridad y trabajar en consola sin interrupciones | instrucción |
 | Puerta de calidad | Si el código cambió, ejecuta las verificaciones antes de dejar terminar al agente y le devuelve los fallos. Avisa una vez por sesión si cambió código y ninguna prueba | hook |
-| Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta | hook |
+| Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta. También antes de publicar paquetes o versiones, de lanzar otro agente con `claude -p` y, si el repositorio está marcado como público, de cada `git push` | hook |
+| Modo revisión | En proyectos que programa otro equipo, bloquea editar, compilar y ejecutar pruebas | hook |
+| Pendientes | Muestra `.fabrica/pendientes.md` al abrir cada sesión | hook |
 
 ## Instalar
 
@@ -41,7 +44,7 @@ Con Claude Code, `/fabrica:iniciar ../cliente-x`, que además revisa y ajusta el
 python3 fabrica/herramientas/preparar.py ../cliente-x --autonomo
 ```
 
-Detecta Rust, Go, COBOL, Node y Python, crea `.fabrica/config.json` y añade a `.claude/settings.json` el plugin y los permisos para compilar y probar sin preguntar. `--autonomo` acepta también las ediciones de archivos. Todo ello se activa cuando abres Claude Code en esa carpeta y aceptas que es de confianza. No sobrescribe configuración existente.
+Detecta Rust, Go, COBOL, Node y Python, crea `.fabrica/config.json` y añade a `.claude/settings.json` el plugin y los permisos para compilar y probar sin preguntar. `--autonomo` acepta también las ediciones de archivos, `--publico` marca el repositorio como público y `--revision` lo deja en modo solo lectura para proyectos de otro equipo. Todo ello se activa cuando abres Claude Code en esa carpeta y aceptas que es de confianza. No sobrescribe configuración existente.
 
 **Este repositorio es público:** aquí va el método, nunca código ni datos de clientes.
 

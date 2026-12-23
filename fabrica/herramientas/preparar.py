@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exporta la fábrica a la carpeta de un proyecto.
 
-  preparar.py RUTA [--perfil rust|go|cobol|node|python]... [--autonomo]
+  preparar.py RUTA [--perfil rust|go|cobol|node|python]... [--autonomo] [--publico] [--revision]
 
 Detecta las tecnologías, crea .fabrica/config.json y añade a
 .claude/settings.json el plugin y los permisos de compilación y pruebas.
@@ -116,12 +116,16 @@ def principal():
     args.add_argument("--perfil", action="append", choices=PERFILES)
     args.add_argument("--autonomo", action="store_true",
                       help="acepta ediciones de archivos sin preguntar")
+    args.add_argument("--publico", action="store_true",
+                      help="repositorio público: pregunta antes de cada push")
+    args.add_argument("--revision", action="store_true",
+                      help="proyecto de otro equipo: solo revisar, sin editar ni compilar")
     op = args.parse_args()
     raiz = op.ruta.resolve()
     if not raiz.is_dir():
         sys.exit(f"No existe la carpeta {raiz}")
     perfiles = op.perfil or detectar(raiz)
-    if not perfiles:
+    if not perfiles and not op.revision:
         sys.exit("No reconozco la tecnología. Indica --perfil: " + ", ".join(PERFILES))
 
     # Se lee todo antes de escribir: un JSON inválido no debe dejar el proyecto a medias.
@@ -129,17 +133,27 @@ def principal():
     try:
         actuales = json.loads(leer(ruta_ajustes) or "{}")
         config = crear_config(raiz, perfiles)
+        json.loads(leer(raiz / ".fabrica/config.json") or "{}")
     except json.JSONDecodeError as e:
         sys.exit(f"JSON inválido en el proyecto, no se cambió nada: {e}")
 
-    print("Perfiles:", ", ".join(perfiles))
+    if op.revision:
+        config = {"modo": "revision"}
+    if op.publico:
+        config["publico"] = True
+
+    print("Perfiles:", ", ".join(perfiles) or "ninguno")
     ruta_config = raiz / ".fabrica/config.json"
     if ruta_config.exists():
         print("Se conserva .fabrica/config.json existente")
+        actual = json.loads(leer(ruta_config))
+        for clave in ("modo", "publico"):
+            if clave in config and actual.get(clave) != config[clave]:
+                print(f'AVISO: añade a mano "{clave}": {json.dumps(config[clave])}')
     else:
         escribir(ruta_config, config)
-        print("Creado .fabrica/config.json:", ", ".join(config["verificar"]) or "SIN verificaciones")
-    permisos = [c for p in perfiles for c in PERFILES[p](raiz)["permisos"]]
+        print("Creado .fabrica/config.json:", "modo revisión" if op.revision else ", ".join(config["verificar"]) or "SIN verificaciones")
+    permisos = [] if op.revision else [c for p in perfiles for c in PERFILES[p](raiz)["permisos"]]
     escribir(ruta_ajustes, ajustes(actuales, permisos, op.autonomo))
     print("Actualizado .claude/settings.json")
     if subprocess.run(["git", "rev-parse"], cwd=raiz, capture_output=True).returncode:

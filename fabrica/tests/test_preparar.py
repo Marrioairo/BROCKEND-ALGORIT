@@ -52,6 +52,22 @@ class Preparar(unittest.TestCase):
         self.assertFalse(primero["enabledPlugins"]["fabrica@brockend"])
         self.assertIn("Read", primero["permissions"]["allow"])
 
+    def test_proyecto_de_equipo_solo_se_revisa(self):
+        self.escribir("go.mod")
+        self.assertEqual(self.correr("--revision", "--publico").returncode, 0)
+        config = self.leer(".fabrica/config.json")
+        self.assertEqual((config["modo"], config["publico"]), ("revision", True))
+        self.assertEqual(self.leer(".claude/settings.json")["permissions"]["allow"], [])
+
+    def test_revision_no_necesita_reconocer_la_tecnologia(self):
+        self.assertEqual(self.correr("--revision").returncode, 0)
+
+    def test_avisa_si_no_puede_aplicar_el_modo(self):
+        self.escribir("go.mod")
+        self.escribir(".fabrica/config.json", "{}")
+        self.assertIn("añade", self.correr("--revision").stdout)
+        self.assertEqual(self.leer(".fabrica/config.json"), {})
+
     def test_node_solo_usa_scripts_reales(self):
         self.escribir("package.json", json.dumps({"scripts": {
             "lint": "eslint .", "test": 'echo "Error: no test specified" && exit 1'}}))
