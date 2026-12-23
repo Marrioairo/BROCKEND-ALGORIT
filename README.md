@@ -10,6 +10,7 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 |---|---|---|
 | `protocolos/nucleo.md` | Ocho reglas que se inyectan al empezar cada sesión | instrucción |
 | `protocolos/acuerdo.md` | Acuerdo de trabajo: plan completo sin preguntar paso a paso, qué se pregunta siempre, hechos separados de inferencias, un solo servidor, pendientes y entregables | instrucción |
+| `/fabrica:encargo` | Convierte lo que pide un cliente en un encargo con alcance, criterios, datos, riesgo y precio por decidir | instrucción |
 | `/fabrica:ciclo` | Diseñar → criticar → construir → control de calidad → aprender. Une todo lo demás | instrucción |
 | `/fabrica:elefante` | Guarda objetivo, decisiones y estado en `.fabrica/trabajo/<rama>.md` | instrucción |
 | Memoria | Reinyecta ese archivo y las lecciones al iniciar, retomar y tras compactar | hook |
