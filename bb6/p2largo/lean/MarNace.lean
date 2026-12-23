@@ -146,14 +146,17 @@ theorem sitio_usa (n : Nat) (L : Tape) (h : Sitio (n + 1) L) : ∃ L1, Q0 L L1 �
 
 /-! ## Modo B -/
 
-/-- El transitorio acaba bien: motor en marcha con un digito de bit `b` al pie de la cadena (tras `i` bloques `110`)
-y la derecha sana. -/
+/-- El transitorio acaba bien: motor en marcha con la celda `1` y, detras, las celdas
+del digito mas bajo de la cadena (`0 0 0` si es 0, `0 1` si es 1: `Pie b`), y la derecha sana. -/
+def Pie : Bool → Tape → Tape
+  | true, L => cons true (cons false (cons true L))
+  | false, L => cons true (cons false (cons false (cons false L)))
+
 def Acaba (c : Config) : Prop :=
-  ∃ (i : Nat) (b : Bool) (L' R' : Tape),
-    Reach c ⟨cons true (tencs (List.replicate i .t1) ((TReg.t0 b).enc L')), R', .C⟩ ∧ Sano b.toNat R'
+  ∃ (b : Bool) (L' R' : Tape), Reach c ⟨Pie b L', R', .C⟩ ∧ Sano b.toNat R'
 
 theorem acaba_antes {c c' : Config} (h : Reach c c') (a : Acaba c') : Acaba c := by
-  obtain ⟨i, b, L', R', h1, h2⟩ := a; exact ⟨i, b, L', R', reach_trans h h1, h2⟩
+  obtain ⟨b, L', R', h1, h2⟩ := a; exact ⟨b, L', R', reach_trans h h1, h2⟩
 
 theorem limpio (rs : List RReg) (h : RsOk rs) (b : Nat) : Sano b (rencs rs rend) := Or.inl ⟨rs, h, Or.inl rfl⟩
 
@@ -196,7 +199,7 @@ theorem modoB : ∀ (k : Nat) (rs : List RReg), rs.length ≤ k → RsOk rs → 
   | nil =>
     have a := bf L L1 blank hq
     simp only [cons_false_blank] at a
-    exact ⟨0, false, L1, rencs [.t 0] rend, a, limpio _ (ok_cons (by show 0 < 3; omega) (fun _ h => by simp at h)) _⟩
+    exact ⟨false, cons true (L1), rencs [.t 0] rend, a, limpio _ (ok_cons (by show 0 < 3; omega) (fun _ h => by simp at h)) _⟩
   | cons r rs =>
     obtain ⟨hr, hs⟩ := ok_tail hok
     simp only [List.length_cons] at hlen
@@ -215,10 +218,10 @@ theorem modoB : ∀ (k : Nat) (rs : List RReg), rs.length ≤ k → RsOk rs → 
         rcases hY with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · have a := af L L1 blank hq
           simp only [cons_false_blank] at a
-          exact ⟨0, true, L1, rencs [.t 0] rend, a, limpio _ ok1 _⟩
+          exact ⟨true, cons false (cons true (L1)), rencs [.t 0] rend, a, limpio _ ok1 _⟩
         · have a := df L L1 blank hq
           simp only [cons_false_blank] at a
-          exact ⟨0, true, L1, rencs [.t 0] rend, a, limpio _ ok1 _⟩
+          exact ⟨true, cons false (cons true (L1)), rencs [.t 0] rend, a, limpio _ ok1 _⟩
       | cons r2 rs2 =>
         obtain ⟨hr2, hs2⟩ := ok_tail hs
         simp only [List.length_cons] at hlen
@@ -239,15 +242,15 @@ theorem modoB : ∀ (k : Nat) (rs : List RReg), rs.length ≤ k → RsOk rs → 
             · refine acaba_antes (a0 L _) ?_
               obtain ⟨rs', ho', hq'⟩ := rs_llama rs2 hs2
               rcases hq' with a | a
-              · exact acaba_antes (a _) ⟨0, false, (TReg.t0 false).enc L1, _, a0rA L L1 _ hq, limpio rs' ho' _⟩
-              · exact acaba_antes (a _) ⟨0, false, (TReg.t0 false).enc L1, _, a0rD L L1 _ hq, limpio rs' ho' _⟩
-            · exact ⟨0, false, (TReg.t0 true).enc L, _, d0 L _, limpio rs2 hs2 _⟩
+              · exact acaba_antes (a _) ⟨false, cons true ((TReg.t0 false).enc L1), _, a0rA L L1 _ hq, limpio rs' ho' _⟩
+              · exact acaba_antes (a _) ⟨false, cons true ((TReg.t0 false).enc L1), _, a0rD L L1 _ hq, limpio rs' ho' _⟩
+            · exact ⟨false, cons true ((TReg.t0 true).enc L), _, d0 L _, limpio rs2 hs2 _⟩
           · rcases hY with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact ⟨0, false, (TReg.t0 false).enc L1, _, a1 L L1 _ hq, limpio rs2 hs2 _⟩
-            · exact ⟨0, false, (TReg.t0 false).enc L1, _, d1 L L1 _ hq, limpio rs2 hs2 _⟩
+            · exact ⟨false, cons true ((TReg.t0 false).enc L1), _, a1 L L1 _ hq, limpio rs2 hs2 _⟩
+            · exact ⟨false, cons true ((TReg.t0 false).enc L1), _, d1 L L1 _ hq, limpio rs2 hs2 _⟩
           · rcases hY with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact ⟨0, true, L1, _, a2 L L1 _ hq, resto1 rs2 hs2⟩
-            · exact ⟨0, true, L1, _, d2 L L1 _ hq, resto1 rs2 hs2⟩
+            · exact ⟨true, cons false (cons true (L1)), _, a2 L L1 _ hq, resto1 rs2 hs2⟩
+            · exact ⟨true, cons false (cons true (L1)), _, d2 L L1 _ hq, resto1 rs2 hs2⟩
     cases r with
     | x =>
       exact acaba_antes (bx L _) (ih k (by omega) rs (by omega) hs _ (sitio_d false _ _ (sitio_menos _ _ _ hL (by omega))))

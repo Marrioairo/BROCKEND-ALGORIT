@@ -94,8 +94,17 @@ cadena izquierda como un dígito 0, sin llamar a la izquierda. Es un paso local,
 multiplicador `t5`, y P depende de la fila de cabeza de la cadena re-tipada. Con F esa fila es siempre `t16 false`
 (`cstep`), así que P queda determinada. Con C puede ser `t18`, y P no se decide localmente.
 
+### Compuesto (`lean/MarCompone.lean`; axiomas `propext`, `Quot.sound`; sin `sorry`)
+Seis de los nueve casos: `nace_Da`, `nace_Db` (respuesta D, fases a y b), `nace_Fa`, `nace_Ca` (fase a), `nace_Fc`,
+`nace_Cc` (fase c). Cada uno parte de la llamada que desborda, con un contador derecho alineado de cualquier longitud,
+y concluye `Acaba`. Las hipótesis son los protocolos de la cadena re-tipada (`Brk`, `Q0d`, `Q2`), tomados de los
+archivos del otro equipo. Solo en D hay además una hipótesis de sitio, y solo hace falta si el contador empieza por un
+bloque x2.
+
 ### Falta
-1. Componer (incluido `xs_pasan`): la etapa de la rotura + `modoB` + las hojas, en un solo teorema.
+1. Los otros tres casos: respuesta D en la fase c, y respuestas F y C en la fase b. Tienen que ver celdas de la cadena
+   re-tipada: en D-c, las primeras celdas que devuelve `Brk`; en F/C-b, la fila de cabeza (t16 o t18). Hace falta una
+   hipótesis sobre la forma de la cadena, o la relectura.
 2. Hipótesis de sitio: la cadena re-tipada debe aceptar unas `3^(longitud del contador derecho + 1)` llamadas. Es la
    «carrera» que el otro equipo ya señaló. Hay que demostrarla o dejarla como hipótesis explícita.
 3. La excepción C + `t18`.
@@ -132,5 +141,5 @@ Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requ
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
