@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+SENSIBLE = ("auth", "login", "passw", "secret", "token", "crypt", "permis")
 TIENDA = {"source": {"source": "github", "repo": "Marrioairo/BROCKEND-ALGORIT"}}
 IGNORAR = {".git", "node_modules", "target", "vendor", ".venv", "venv"}
 
@@ -91,6 +92,9 @@ def crear_config(raiz, perfiles):
         for clave in config["tdd"]:
             nuevos = [v for v in datos.get(clave, []) if v not in config["tdd"][clave]]
             config["tdd"][clave] += nuevos
+    # Punto de partida por nombre de archivo o carpeta; los programas COBOL no lo delatan en el nombre.
+    config["sensible"] = [p.replace("*", f"*{palabra}*", 1) for n in perfiles if n != "cobol"
+                          for p in PERFILES[n](raiz)["codigo"] for palabra in SENSIBLE]
     return config
 
 

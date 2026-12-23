@@ -1,3 +1,4 @@
+import fnmatch
 import json
 import subprocess
 import sys
@@ -67,6 +68,13 @@ class Preparar(unittest.TestCase):
         self.escribir(".fabrica/config.json", "{}")
         self.assertIn("añade", self.correr("--revision").stdout)
         self.assertEqual(self.leer(".fabrica/config.json"), {})
+
+    def test_propone_que_codigo_es_sensible(self):
+        self.escribir("go.mod")
+        self.correr()
+        sensible = self.leer(".fabrica/config.json")["sensible"]
+        self.assertTrue(any(fnmatch.fnmatch("internal/auth/clave.go", p) for p in sensible))
+        self.assertFalse(any(fnmatch.fnmatch("internal/suma.go", p) for p in sensible))
 
     def test_node_solo_usa_scripts_reales(self):
         self.escribir("package.json", json.dumps({"scripts": {

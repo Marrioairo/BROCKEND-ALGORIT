@@ -3,11 +3,14 @@
 
   inicio   (SessionStart)  inyecta el protocolo y las lecciones del proyecto
   guardia  (PreToolUse)    pide confirmación humana en acciones peligrosas, públicas o con coste
-  puerta   (Stop)          ejecuta las verificaciones si el código cambió
+  puerta   (Stop)          ejecuta las verificaciones si el código cambió y exige
+                           revisión independiente si cambió código sensible
+  revision (SubagentStart, SubagentStop)  anota qué versión revisó el revisor
 
 Un error interno nunca bloquea al agente: se avisa y se deja pasar.
 """
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -27,6 +30,8 @@ MAX_SALIDA = 4000
 MAX_INTENTOS = 3
 TIEMPO_MAX = 300
 TIEMPO_TOPE = 840  # por debajo del timeout del hook (900 s)
+REVISOR = "fabrica:revisor"
+MAX_REVISADOS = 100
 MODO_REVISION = """## Modo revisión
 
 Este proyecto lo programa otro equipo. Tu trabajo es revisar código y arquitectura: lee, razona y \
@@ -59,10 +64,10 @@ def raiz_proyecto(entrada):
     return Path(git(cwd, "rev-parse", "--show-toplevel") or cwd)
 
 
-def huella(raiz):
-    """Hash del contenido del árbol (con archivos nuevos, sin los ignorados).
+def instantanea(raiz, *orden):
+    """Ejecuta una orden de git sobre el árbol actual, con archivos nuevos y sin los ignorados.
 
-    Hacer commit no la cambia. Usa índice y objetos temporales para no tocar
+    Usa índice y objetos temporales para no tocar
     el índice del usuario ni dejar basura en su repositorio.
     """
     indice = git(raiz, "rev-parse", "--path-format=absolute", "--git-path", "index")
@@ -78,7 +83,43 @@ def huella(raiz):
                "GIT_ALTERNATE_OBJECT_DIRECTORIES": objetos}
         if git(raiz, "add", "-A", env=env) is None:
             return None
-        return git(raiz, "write-tree", env=env)
+        return git(raiz, *orden, env=env)
+
+
+def huella(raiz):
+    """Hash del contenido del árbol. Hacer commit no la cambia."""
+    return instantanea(raiz, "write-tree")
+
+
+def huella_sensible(raiz, config):
+    """Hash solo del código sensible, o None si el proyecto no lo define."""
+    patrones = config.get("sensible") or []
+    if not patrones:
+        return None
+    lista = instantanea(raiz, "ls-files", "-s", "-z")
+    if lista is None:
+        return None
+    pruebas = (config.get("tdd") or {}).get("pruebas", [])
+    entradas = [e for e in lista.split("\0") if "\t" in e
+                and coincide(e.split("\t", 1)[1], patrones)
+                and not coincide(e.split("\t", 1)[1], pruebas)]
+    return hashlib.sha256("\0".join(entradas).encode("utf-8", "surrogateescape")).hexdigest()
+
+
+def coincide(ruta, patrones):
+    return any(fnmatch.fnmatch(ruta, p) for p in patrones)
+
+
+def archivo_revisiones(raiz):
+    """Común a todas las sesiones: lo revisado se identifica por contenido, no por quién lo pidió."""
+    return archivo_estado(raiz, "revisiones")
+
+
+def aceptar_revision(ruta, datos, version):
+    datos["aceptados"] = [v for v in datos.get("aceptados", []) if v != version][-MAX_REVISADOS:] + [version]
+    if datos.get("pendiente") == version:
+        del datos["pendiente"]
+    ruta.write_text(json.dumps(datos))
 
 
 def archivo_estado(raiz, sesion):
@@ -145,13 +186,18 @@ def inicio(entrada):
                       "inactiva. Si vas a desarrollar aquí, sugiere una vez `/fabrica:iniciar`.")
 
     # Punto de partida: lo que ya estaba cambiado no cuenta como trabajo del agente.
+    # El código sensible que otra sesión dejó sin revisar sí sigue pendiente.
     try:
         actual = huella(raiz)
         if actual:
             ruta = archivo_estado(raiz, entrada.get("session_id"))
             if not ruta.exists():
                 ruta.write_text(json.dumps({"verde": actual, "base": git(raiz, "rev-parse", "HEAD")}))
-    except OSError:
+                version = huella_sensible(raiz, config_tolerante(raiz))
+                revisiones = leer_json(archivo_revisiones(raiz))
+                if version and version != revisiones.get("pendiente"):
+                    aceptar_revision(archivo_revisiones(raiz), revisiones, version)
+    except (OSError, ValueError):
         pass
 
     return {"hookSpecificOutput": {"hookEventName": "SessionStart",
@@ -267,6 +313,8 @@ def guardia(entrada):
             comandos = []
         if revision and any(map(compila, comandos)):
             prohibido = "en modo revisión no se compila ni se ejecutan pruebas"
+        if any(argumentos_git(c)[:1] == ["push"] for c in comandos) and version_sin_revisar(raiz, config):
+            motivo = "sube código sensible sin revisión independiente"
         for c in comandos:
             motivo = motivo or riesgo_git(c) or riesgo_externo(c, config.get("publico"))
     elif ruta:
@@ -305,13 +353,10 @@ def codigo_sin_pruebas(raiz, base, tdd):
     cambiados = (git(raiz, "diff", "-z", "--name-only", "--diff-filter=AM", base) or "").split("\0")
     nuevos = (git(raiz, "ls-files", "-z", "--others", "--exclude-standard") or "").split("\0")
 
-    def coincide(ruta, clave):
-        return any(fnmatch.fnmatch(ruta, patron) for patron in tdd.get(clave, []))
-
     rutas = [r for r in cambiados + nuevos if r]
-    if any(coincide(r, "pruebas") for r in rutas):
+    if any(coincide(r, tdd.get("pruebas", [])) for r in rutas):
         return []
-    codigo = [r for r in rutas if coincide(r, "codigo")]
+    codigo = [r for r in rutas if coincide(r, tdd.get("codigo", []))]
     if codigo and tdd.get("marcas"):  # pruebas dentro del propio archivo, como en Rust
         diff = git(raiz, "diff", "-U0", "--no-color", "--no-ext-diff", base, "--", *codigo) or ""
         agregadas = [l for l in diff.splitlines() if l.startswith("+")]
@@ -322,11 +367,74 @@ def codigo_sin_pruebas(raiz, base, tdd):
     return codigo
 
 
+def version_sin_revisar(raiz, config):
+    """Versión actual del código sensible si nadie independiente la revisó; None si no hay deuda."""
+    version = huella_sensible(raiz, config)
+    if not version:
+        return None
+    ruta = archivo_revisiones(raiz)
+    datos = leer_json(ruta)
+    if "aceptados" not in datos:  # la fábrica se activó a mitad de sesión: se parte de aquí
+        aceptar_revision(ruta, datos, version)
+    return None if version in datos["aceptados"] else version
+
+
+def revision(entrada):
+    """Anota la versión que el revisor vio al empezar, y solo si llegó a dar un informe."""
+    if entrada.get("agent_type") != REVISOR:
+        return None
+    raiz = raiz_proyecto(entrada)
+    ruta = archivo_revisiones(raiz)
+    empieza = entrada.get("hook_event_name") == "SubagentStart"
+    version = version_sin_revisar(raiz, config_tolerante(raiz)) if empieza else None
+    datos = leer_json(ruta)
+    en_curso = datos.setdefault("en_curso", {})
+    if version:
+        en_curso[entrada.get("agent_id")] = version
+    elif not empieza:
+        version = en_curso.pop(entrada.get("agent_id"), None)
+        if version and (entrada.get("last_assistant_message") or "").strip():
+            aceptar_revision(ruta, datos, version)
+    ruta.write_text(json.dumps(datos))
+    return None
+
+
 def puerta(entrada):
     raiz = raiz_proyecto(entrada)
     config = leer_json(raiz / ".fabrica/config.json")
+    if config.get("modo") == "revision":
+        return None
+    resultado = verificaciones(entrada, raiz, config) or {}
+    if resultado.get("decision") == "block":
+        return resultado
+    version = version_sin_revisar(raiz, config)
+    if not version:
+        return resultado or None
+
+    ruta = archivo_revisiones(raiz)
+    datos = leer_json(ruta)
+    aviso = resultado.get("systemMessage", "")
+    if version in datos.get("en_curso", {}).values():
+        resultado = {"systemMessage": f"{aviso} Fábrica: revisión independiente en curso, sin terminar.".strip()}
+    elif datos.get("avisado") == version or "EN ROJO" in aviso:
+        texto = "Fábrica: hay código sensible SIN REVISIÓN independiente."
+        resultado = {"systemMessage": f"{aviso} {texto}".strip()}
+    else:
+        resultado = {"decision": "block", "reason": (
+            f"Cambió código sensible y nadie independiente ha revisado esta versión. Lanza el agente "
+            f"`{REVISOR}` con los criterios de aceptación y cómo obtener el diff, sin tu razonamiento; "
+            "confirma sus hallazgos y corrige los reales. Si corriges algo, hará falta revisar la "
+            "versión nueva. Si el trabajo está a medias o no puedes lanzarlo, dile al usuario "
+            "expresamente que este código queda sin revisar, y termina.")}
+        datos["avisado"] = version
+    datos["pendiente"] = version
+    ruta.write_text(json.dumps(datos))
+    return resultado
+
+
+def verificaciones(entrada, raiz, config):
     verificar = config.get("verificar") or {}
-    if not verificar or config.get("modo") == "revision":
+    if not verificar:
         return None
     antes = huella(raiz)
     if not antes:
@@ -382,7 +490,7 @@ def puerta(entrada):
 
 
 def principal():
-    accion = {"inicio": inicio, "guardia": guardia, "puerta": puerta}[sys.argv[1]]
+    accion = {"inicio": inicio, "guardia": guardia, "puerta": puerta, "revision": revision}[sys.argv[1]]
     try:
         salida = accion(json.load(sys.stdin))
     except Exception as e:

@@ -262,5 +262,131 @@ class Puerta(Base):
         self.assertIn("error interno", self.hook("puerta")["systemMessage"])
 
 
+class Revision(Base):
+    """El código sensible exige una revisión independiente de su versión exacta."""
+
+    def setUp(self):
+        super().setUp()
+        self.escribir(".fabrica/config.json", json.dumps(
+            {"sensible": ["*auth*.py"], "tdd": {"codigo": ["*.py"], "pruebas": ["tests/*"]}}))
+        self.escribir("auth.py", "1")
+        self.commit()
+        self.hook("inicio")
+
+    def revisar(self, tipo="fabrica:revisor", durante=None, mensaje="Sin hallazgos"):
+        self.hook("revision", hook_event_name="SubagentStart", agent_id="r", agent_type=tipo)
+        if durante:
+            self.escribir(*durante)
+        self.hook("revision", hook_event_name="SubagentStop", agent_id="r", agent_type=tipo,
+                  last_assistant_message=mensaje)
+
+    def bloquea(self, **entrada):
+        return (self.hook("puerta", **entrada) or {}).get("decision") == "block"
+
+    def push(self):
+        r = self.hook("guardia", tool_name="Bash", tool_input={"command": "git push origin x"})
+        return r and r["hookSpecificOutput"]["permissionDecisionReason"]
+
+    def test_sin_cambios_sensibles_no_pide_nada(self):
+        self.escribir("a.txt", "2")
+        self.escribir("tests/test_auth.py", "2")
+        self.assertIsNone(self.hook("puerta"))
+        self.assertIsNone(self.push())
+
+    def test_exige_revision_y_la_acepta(self):
+        self.escribir("auth.py", "2")
+        r = self.hook("puerta")
+        self.assertEqual(r["decision"], "block")
+        self.assertIn("fabrica:revisor", r["reason"])
+        self.assertIn("sin revisión", self.push())
+        self.revisar()
+        self.escribir("a.txt", "otro archivo no invalida la revisión")
+        self.commit()
+        self.assertIsNone(self.hook("puerta"))
+        self.assertIsNone(self.push())
+
+    def test_saltarsela_se_ve_siempre(self):
+        self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+        for _ in range(2):
+            self.assertIn("SIN REVISIÓN", self.hook("puerta", stop_hook_active=True)["systemMessage"])
+
+    def test_cambiar_despues_de_revisar_exige_otra(self):
+        self.escribir("auth.py", "2")
+        self.revisar()
+        self.escribir("auth.py", "3")
+        self.assertTrue(self.bloquea())
+
+    def test_cambiar_durante_la_revision_exige_otra(self):
+        self.escribir("auth.py", "2")
+        self.revisar(durante=("auth.py", "3"))
+        self.assertTrue(self.bloquea())
+
+    def test_solo_cuenta_el_revisor_y_si_termino(self):
+        self.escribir("auth.py", "2")
+        self.revisar(tipo="general-purpose")
+        self.assertIsNotNone(self.push())
+        self.revisar(mensaje="")
+        self.assertIsNotNone(self.push())
+
+    def test_espera_a_una_revision_en_segundo_plano(self):
+        self.escribir("auth.py", "2")
+        self.hook("revision", hook_event_name="SubagentStart", agent_id="r", agent_type="fabrica:revisor")
+        self.assertIn("en curso", self.hook("puerta")["systemMessage"])
+        self.assertIsNotNone(self.push())
+        self.hook("inicio", session_id="otra")
+        self.hook("revision", hook_event_name="SubagentStop", agent_id="r", agent_type="fabrica:revisor",
+                  last_assistant_message="")
+        self.assertTrue(self.bloquea())
+
+    def test_borrar_codigo_sensible_tambien_cuenta(self):
+        (self.repo / "auth.py").unlink()
+        self.assertTrue(self.bloquea())
+
+    def test_lo_pendiente_no_se_olvida_al_cambiar_de_sesion(self):
+        self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+        self.hook("inicio", session_id="otra")
+        self.assertIsNotNone(self.push())
+        self.assertIn("SIN REVISIÓN", self.hook("puerta", session_id="otra")["systemMessage"])
+
+    def test_retomar_o_compactar_no_da_por_revisado(self):
+        self.escribir("auth.py", "2")
+        self.hook("inicio")
+        self.assertTrue(self.bloquea())
+
+    def test_volver_a_la_version_original_no_exige_nada(self):
+        self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+        self.escribir("auth.py", "1")
+        self.assertIsNone(self.hook("puerta"))
+
+    def test_primero_las_pruebas_y_luego_la_revision(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir(".fabrica/config.json", json.dumps({**config, "verificar": {"p": "grep -q bien auth.py"}}))
+        self.escribir("auth.py", "mal")
+        self.assertIn("puerta de calidad", self.hook("puerta")["reason"])
+        self.escribir("auth.py", "bien")
+        self.escribir("tests/t.py", "1")
+        self.assertIn("fabrica:revisor", self.hook("puerta", stop_hook_active=True)["reason"])
+        self.revisar()
+        self.assertFalse(self.bloquea())
+
+    def test_en_rojo_y_sin_revision_avisa_de_ambas(self):
+        self.escribir(".fabrica/config.json", json.dumps(
+            {"sensible": ["*auth*.py"], "verificar": {"p": "false"}, "max_intentos": 0}))
+        self.escribir("auth.py", "2")
+        aviso = self.hook("puerta")["systemMessage"]
+        self.assertIn("EN ROJO", aviso)
+        self.assertIn("SIN REVISIÓN", aviso)
+
+    def test_activar_la_fabrica_a_mitad_no_exige_revisar_lo_anterior(self):
+        import shutil
+        shutil.rmtree(self.repo / ".git/fabrica")
+        self.assertIsNone(self.hook("puerta"))
+        self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+
+
 if __name__ == "__main__":
     unittest.main()

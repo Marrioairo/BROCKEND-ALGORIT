@@ -7,5 +7,6 @@
     "codigo": ["fabrica/hooks/*.py", "fabrica/herramientas/*.py"],
     "pruebas": ["fabrica/tests/*"]
   },
+  "sensible": ["fabrica/hooks/*.py"],
   "tiempo_max": 120
 }
