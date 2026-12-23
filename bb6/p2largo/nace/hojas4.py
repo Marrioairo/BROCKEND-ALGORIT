@@ -17,11 +17,16 @@ def hojas(resp,f):
         g,c=filas(PRE[p]+s)
         if q=='B' and c=='100':out.append((cam,'B(L)',(p,s,g)));continue
         if q=='C' and c=='1' and g:
-            if ('E',s,p) in vis:continue
+            if ('E',s,p) in vis:out.append((cam,'REPETIDA',s));continue
+            # induccion en bloques x iniciales: si el estado previo E era s sin su '0001' final... (aqui: s acaba en 0001 tras [x])
+            if cam.endswith('[x]') and any(('E',s[:-4],p)==v for v in vis) and s.endswith('0001'):
+                out.append((cam,'IND-x',(p,s[:-4]+'+0001*')));continue
             vis.add(('E',s,p))
-            out.append((cam+' [dig]','ENG2',(p,s,g)))
-            # si el primer token es x, sigue como llamada derecha (r_x responde A)
-            R=max(t);pend+=[(cam+' [x]rA',x) for x in avanza(t,R,'A',p,ro,resp)];continue
+            out.append((cam+' [dig|fin]','ENG2',(p,s,g)))
+            # primer token x: se destapan sus 4 celdas y se sigue simulando
+            R=max(t);t2=dict(t)
+            for i,ch in enumerate('1010'):t2[R+1+i]=int(ch)
+            pend+=[(cam+' [x]',x) for x in avanza(t2,R+1,'C',p,ro,resp)];continue
         if (q,s,p) in vis:out.append((cam,'CICLO',(q,s,p)));continue
         vis.add((q,s,p));R=max(t)
         if q=='C':

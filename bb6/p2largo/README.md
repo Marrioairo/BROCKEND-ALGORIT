@@ -77,7 +77,7 @@ celda desfasada, la paridad P es par. **No está demostrado entero.** Estado:
   llamada convierte en un bloque `1010` alineado.
 - `restos`, `resto1`: los restos que deja el transitorio se leen así.
 
-### Calculado (exhaustivo, `nace/hojas2.py`, `nace/hojas_transitorio.txt`)
+### Calculado (exhaustivo, `nace/hojas4.py`, `nace/hojas_transitorio.txt`)
 Hay 9 casos: 3 respuestas de la cadena (D, F, C) por 3 fases del motor. Se recorre el árbol entero; los dígitos de la
 derecha se ramifican al leerlos. **Todas las ramas son finitas**, sin ciclos, altos ni llamadas fuera de protocolo.
 Cada hoja es una de estas:
@@ -85,12 +85,17 @@ Cada hoja es una de estas:
 - entrada en modo B (cubierta por `modoB`);
 - desfase con P par (`resto1`).
 
+**Corrección (23 dic).** La primera versión (`hojas2.py`) marcaba como visitado, y descartaba sin decirlo, el caso de un
+contador que empieza con un bloque x2: el árbol no era exhaustivo. Ahora se sigue: cada bloque x2 inicial pasa a la
+cadena izquierda como un dígito 0, sin llamar a la izquierda. Es un paso local, demostrado en `lean/MarXs.lean`
+(`xpaso`, `xs_pasan`, por inducción en el número de bloques). Con eso el árbol vuelve a cerrar sin fallos.
+
 **Excepción.** Respuesta F o C, fase `b000`, primer dígito derecho 2 o contador vacío. El pie de la cadena es un
 multiplicador `t5`, y P depende de la fila de cabeza de la cadena re-tipada. Con F esa fila es siempre `t16 false`
 (`cstep`), así que P queda determinada. Con C puede ser `t18`, y P no se decide localmente.
 
 ### Falta
-1. Componer: la etapa de la rotura + `modoB` + las hojas, en un solo teorema.
+1. Componer (incluido `xs_pasan`): la etapa de la rotura + `modoB` + las hojas, en un solo teorema.
 2. Hipótesis de sitio: la cadena re-tipada debe aceptar unas `3^(longitud del contador derecho + 1)` llamadas. Es la
    «carrera» que el otro equipo ya señaló. Hay que demostrarla o dejarla como hipótesis explícita.
 3. La excepción C + `t18`.
@@ -127,5 +132,5 @@ Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requ
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
