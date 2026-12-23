@@ -1,0 +1,24 @@
+// Independent test: random stage-layout events, blank beyond, run cell by cell. Counts halts.
+// usage: perturb TABLE START_STATE N MAXSTEPS SEED MINW MAXW MAXITEMS TOPONLY
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#define L 16384
+static uint8_t t[L]; static uint64_t s; static uint32_t rn(uint32_t n){s^=s<<13;s^=s>>7;s^=s<<17;return (uint32_t)((s>>20)%n);}
+int main(int c,char**v){int nx[12],w[12],d[12];for(int q=0;q<6;q++)for(int b=0;b<2;b++){char*p=v[1]+q*7+b*3;int i=q*2+b;if(p[0]=='-'){nx[i]=-1;w[i]=d[i]=0;}else{w[i]=p[0]-'0';d[i]=p[1]=='R'?1:-1;nx[i]=(p[2]-'A')*2;}}
+ int st=v[2][0]-'A';long N=atol(v[3]);long M=atol(v[4]);s=88172645463325252ull^(strtoull(v[5],0,10)*0x9E3779B97F4A7C15ull);int a=atoi(v[6]),b=atoi(v[7]),mi=atoi(v[8]);
+ long halts=0,edge=0,shown=0;uint64_t tot=0;long mn=1l<<60;
+ for(long k=0;k<N;k++){memset(t,0,L);char desc[4096];int o=0;int e=L/2;
+  // right: e is 0, then Z,(11 Q 01 P 10)* 11 Q 01 R
+  int p=e+1;int zw=rn(3);o+=sprintf(desc+o,"Z=");
+  #define W(n,c0,c1,c2,c3) for(int i=0;i<n;i++){int x=rn(2);desc[o++]='0'+x;int q[4]={c0,c1,c2,c3};for(int j=0;j<4;j++)t[p++]=q[j]<0?x:q[j];}
+  W(zw,-1,0,1,0)
+  int m=1+rn(mi);for(int i=0;i<m;i++){t[p++]=1;t[p++]=1;o+=sprintf(desc+o," Q=");int n=a+rn(b-a+1);W(n,0,-1,0,1);t[p++]=0;t[p++]=1;o+=sprintf(desc+o,",P=");n=a+rn(b-a+1);W(n,1,0,-1,0);if(i<m-1){t[p++]=1;t[p++]=0;}}
+  // left: units each beginning at cell e-1 going left: d0=0 0 1(reading leftwards 0,0,1,0->shared) see lenc
+  p=e-1;t[p--]=0;int words=1+rn(3);o+=sprintf(desc+o," | L=");
+  for(int j=0;j<words;j++){int n=rn(b+2);for(int i=0;i<n;i++){int x=rn(3);desc[o++]='0'+x;int A=x>0,B=x<2;t[p--]=A;t[p--]=B;t[p--]=0;}if(j<words-1){desc[o++]='s';t[p--]=1;t[p--]=0;t[p--]=1;t[p--]=0;}}
+  t[p--]=1;desc[o]=0;
+  int h=e,q=st*2;long i;for(i=0;i<M;i++){int x=q|t[h];if(nx[x]<0){halts++;if(i<mn)mn=i;if(shown++<4)printf("  halt step %ld: %s\n",i,desc);break;}t[h]=w[x];h+=d[x];q=nx[x];if(h<2||h>L-3){edge++;break;}}
+  tot+=i;}
+ printf("%s w%d-%d items<=%d: runs %ld halts %ld edge %ld steps %.2e minhalt %ld\n",v[1],a,b,mi,N,halts,edge,(double)tot,halts?mn:-1);}
