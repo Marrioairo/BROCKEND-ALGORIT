@@ -1,0 +1,6 @@
+{
+  "name": "fabrica",
+  "version": "0.3.0",
+  "description": "Software factory para Claude Code: inyecta un protocolo de trabajo, un ciclo de desarrollo y una puerta de calidad automática.",
+  "author": { "name": "BROCKEND-ALGORIT" }
+}

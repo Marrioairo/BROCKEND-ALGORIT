@@ -1,0 +1,70 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "herramientas/preparar.py"
+
+
+class Preparar(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.raiz = Path(tmp.name)
+
+    def escribir(self, ruta, texto=""):
+        destino = self.raiz / ruta
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(texto, encoding="utf-8")
+
+    def correr(self, *args):
+        return subprocess.run([sys.executable, str(SCRIPT), str(self.raiz), *args],
+                              capture_output=True, text=True)
+
+    def leer(self, ruta):
+        return json.loads((self.raiz / ruta).read_text(encoding="utf-8"))
+
+    def test_detecta_proyecto_mixto(self):
+        self.escribir("Cargo.toml")
+        self.escribir("legado/SALDO.CBL")
+        self.escribir("copias de/x.cpy")
+        self.escribir("node_modules/x/y.cob")
+        self.assertEqual(self.correr().returncode, 0)
+        verificar = self.leer(".fabrica/config.json")["verificar"]
+        self.assertEqual(set(verificar), {"rust-formato", "rust-lint", "rust-pruebas", "cobol-sintaxis"})
+        self.assertIn("-I 'copias de'", verificar["cobol-sintaxis"])
+        self.assertIn("Bash(cargo test:*)", self.leer(".claude/settings.json")["permissions"]["allow"])
+
+    def test_conserva_lo_existente_y_es_repetible(self):
+        self.escribir("go.mod")
+        self.escribir(".fabrica/config.json", '{"verificar": {"mio": "true"}}')
+        self.escribir(".claude/settings.json", json.dumps(
+            {"model": "x", "enabledPlugins": {"fabrica@brockend": False},
+             "permissions": {"allow": ["Read"], "defaultMode": "plan"}}))
+        self.correr("--autonomo")
+        primero = self.leer(".claude/settings.json")
+        self.correr("--autonomo")
+        self.assertEqual(primero, self.leer(".claude/settings.json"))
+        self.assertEqual(self.leer(".fabrica/config.json"), {"verificar": {"mio": "true"}})
+        self.assertEqual((primero["model"], primero["permissions"]["defaultMode"]), ("x", "plan"))
+        self.assertFalse(primero["enabledPlugins"]["fabrica@brockend"])
+        self.assertIn("Read", primero["permissions"]["allow"])
+
+    def test_node_solo_usa_scripts_reales(self):
+        self.escribir("package.json", json.dumps({"scripts": {
+            "lint": "eslint .", "test": 'echo "Error: no test specified" && exit 1'}}))
+        self.correr()
+        self.assertEqual(self.leer(".fabrica/config.json")["verificar"], {"node-lint": "npm run -s lint"})
+
+    def test_no_deja_nada_a_medias_si_falla(self):
+        self.assertNotEqual(self.correr().returncode, 0)
+        self.escribir("go.mod")
+        self.escribir(".claude/settings.json", "{roto")
+        self.assertIn("no se cambió nada", self.correr().stderr)
+        self.assertFalse((self.raiz / ".fabrica").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

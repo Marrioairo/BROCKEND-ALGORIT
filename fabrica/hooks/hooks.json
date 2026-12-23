@@ -1,0 +1,27 @@
+{
+  "description": "Inyecta el protocolo al iniciar, pide confirmación en acciones peligrosas y ejecuta las verificaciones del proyecto antes de dejar terminar al agente.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" inicio", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" guardia", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" puerta", "timeout": 900 }
+        ]
+      }
+    ]
+  }
+}
