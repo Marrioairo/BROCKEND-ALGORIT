@@ -145,6 +145,41 @@ Ellos siguen otra vía: demostrar que la cadena nunca está casi llena (`lean/Fa
 
 Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requests, a los que no tengo acceso.
 
+## Cuarta parte: la relectura por filas (23 dic)
+
+**Modelo (`relectura/filas.py`).** La cadena re-tipada es una cadena de tablas del otro equipo (`pencs rows`, `PWF`,
+fila de cabeza de tipo t). Responde a las llamadas con su protocolo `QT t`. Si la máquina lee sus celdas fuera de
+protocolo, se desdobla su fila de cabeza en todas las filas de tipo t. Esto supone que hay capacidad (`capOK`) y que no
+se llega al extremo lejano. Ambas son hipótesis.
+
+**Calculado:**
+1. El frente que deja el transitorio delante de la cadena se pliega exactamente en filas de la tabla, formando una
+   cadena de tipo 0 (`cierre_q0.txt`). Por ejemplo, `0 0` delante de una cadena de tipo 3 es la fila `t2 false`.
+2. Contador derecho alineado (`trans_alineado.txt`): **los 9 casos cierran**, también F/C-b, que con el modelo de
+   celdas no cerraba. Toda hoja es motor en marcha o modo B, con una cadena de tipo 0 detrás. No hay altos.
+3. Contador ya desfasado, con un desfase en cualquier región (`trans_desfasado.txt`). Hay 5.112 hojas buenas, 4 ramas
+   sin acotar (tope, sin decidir) y **3 altos**, todos en el mismo caso: respuesta D, fase c, y el desfase `1110`
+   pegado a la palabra del motor.
+4. **Ese alto es real** (`alto_concreto.txt`): la cinta `10 (1010)^k | 1 [D] 010 1110 …` se detiene para todo k
+   probado (1 a 8) y cualquier contador detrás. Es el `halt_one_end` del otro equipo, ahora localizado. Sale de una
+   región `0110` (P2 largo) que recibe una llamada y pasa a `1110`, seguida de un desbordamiento con respuesta D.
+
+**Demostrado (`lean/MarSitio.lean`):** `sitio_de_cap`, `sitio_D`, `nace_Da_cap`, `nace_Db_cap`. En la respuesta D, la
+hipótesis de sitio es exactamente la capacidad de la cadena de tablas con `t2 false` delante.
+
+**Búsquedas de altos (calculado; no encuentran ninguno).** Parten de cintas bien formadas: cadena de filas Q0 con
+`k ≥ 4t+2` y contador alineado.
+- Exhaustiva pequeña (`busca_altos.c`): 0 altos.
+- Al azar: 384.000 arranques, 0 altos.
+- Dirigida a P2 largos impares (`busca_dirigida.c`): 411.000 arranques, 119.600 de ellos con P2 impar, 0 altos.
+- Dirigida a acercar una ventana impar al siguiente desbordamiento (`busca_fraccion.c`): la mejor ventana impar llegó
+  al 92,5 % del camino entre dos desbordamientos, nunca al desbordamiento mismo.
+
+**Qué deja esto.** La máquina se detiene **si y solo si** llega a esa configuración: una ventana P2 impar en el momento
+exacto de un desbordamiento con respuesta D. Esto está calculado en el modelo por filas, salvo las 4 ramas sin acotar y
+las hipótesis de capacidad. Decidirla es demostrar que esa coincidencia nunca ocurre, o encontrarla. **Sigue sin
+decidir.**
+
 ## Verificar desde cero
 ```
 LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
@@ -154,10 +189,10 @@ El script trabaja en un directorio temporal nuevo:
 - comprueba que los generadores reproducen `MarVentana.lean` y `MarNaceReglas.lean` byte a byte;
 - comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
 - compila todo sin caché;
-- exige que los 19 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
+- exige que los 22 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
 - repite los cálculos exhaustivos y los compara con los guardados.
 
-Resultado (23 dic 2026, clon limpio de esta rama, commit `26df173`): **todo OK**. Tarda unos 70 s. El verificador
+Resultado (23 dic 2026, clon limpio de esta rama, commit `5d94c7d`): **todo OK**, con 22 resultados en Lean y la relectura reproducida. Tarda unos 90 s. El verificador
 falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Resumen de esta parte (cerrada)
