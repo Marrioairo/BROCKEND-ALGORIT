@@ -19,6 +19,7 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | `/fabrica:codigo-limpio` | Criterios de clean code | instrucción |
 | `/fabrica:calidad` | Control de calidad con evidencia antes de entregar | instrucción |
 | `fabrica:revisor` | Subagente que intenta refutar el código sin conocer el razonamiento del autor | instrucción |
+| `/fabrica:entrega` | Paquete, instalador, manual y vuelta atrás, y qué hacer cuando un cliente avisa de un fallo | instrucción |
 | `/fabrica:leccion` | Guarda lo aprendido en `.fabrica/lecciones.md` | instrucción |
 | `/fabrica:mcp-y-plugins` | Guía para MCP, skills, plugins y conectores | instrucción |
 | `/fabrica:finanzas-cobol-rust` | Guía para dinero, COBOL y migraciones a Rust | instrucción |

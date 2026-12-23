@@ -35,4 +35,4 @@ Aplica `fabrica:calidad` al cambio completo.
 ## 5. Aprender y entregar
 Si algo costó más de lo debido por una causa que se repetirá, usa `fabrica:leccion`. Si no, no inventes una. Cierra el archivo de trabajo como indica `fabrica:elefante`.
 
-Entrega un resumen breve: qué cambió, evidencia por criterio, decisiones tomadas y pendientes. Haz commit, push o PR solo según lo que el usuario haya pedido.
+Si el resultado lo va a instalar un cliente, sigue con `fabrica:entrega`. Entrega un resumen breve: qué cambió, evidencia por criterio, decisiones tomadas y pendientes. Haz commit, push o PR solo según lo que el usuario haya pedido.
