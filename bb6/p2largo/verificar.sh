@@ -1,0 +1,44 @@
+#!/bin/bash
+# Verifica bb6/p2largo desde cero, en un directorio temporal nuevo.
+# uso: LEAN=/ruta/a/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
+#   El segundo repositorio es fractal-geometry-explorer/busy-beaver-explorer (solo lectura); se usa su commit 050be45.
+set -euo pipefail
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+UP="$1"; COMMIT=050be45; M=1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---
+LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
+T="$(mktemp -d)"; echo "directorio limpio: $T"
+git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" | tar -x -C "$T"
+D="$T/holdouts/$M/lean"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone Axiomas"
+for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
+
+echo "== 1. Los generadores reproducen los archivos byte a byte"
+python3 "$AQUI/gen_ventana.py" "$AQUI/cabecera.lean" "$T/v.lean" && cmp "$T/v.lean" "$AQUI/lean/MarVentana.lean"
+(cd "$AQUI/nace" && python3 -B gen_mod.py "$T/r.lean" > /dev/null) && cmp "$T/r.lean" "$AQUI/lean/MarNaceReglas.lean"
+echo ok
+
+echo "== 2. Sin sorry, admit, axiomas propios ni atajos de evaluacion"
+if grep -nwE 'sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|opaque' $(for f in $MIOS; do echo "$D/$f.lean"; done); then
+  echo FALLO; exit 1; fi
+echo ok
+
+echo "== 3. Compilacion completa (sin cache), primero los archivos del otro equipo"
+UPS=$(sed -n 's/.*check\.sh \. //p' "$D/check.sh")
+( cd "$D" && LEAN="$LEAN" LEANLIB="$LEANLIB" LEAN_CACHE=off ../../../tools/lean/check.sh . $UPS $(for f in $MIOS; do printf '%s.lean ' $f; done) ) > "$T/compila.txt" 2>&1 \
+  || { tail -30 "$T/compila.txt"; echo FALLO; exit 1; }
+echo ok
+
+echo "== 4. Axiomas de los resultados principales"
+LEAN_PATH="$LEANLIB:$T/tools/lean/out:$D/out" "$LEAN" "$D/Axiomas.lean" > "$T/ax.txt" 2>&1
+cat "$T/ax.txt"
+N=$(grep -c "depends on axioms" "$T/ax.txt"); W=$(grep -c "^#print" "$D/Axiomas.lean")
+[ "$N" = "$W" ] || { echo "FALLO: $N de $W teoremas"; exit 1; }
+if grep -v "depends on axioms: \[\(propext\|Classical.choice\|Quot.sound\)\(, \(propext\|Classical.choice\|Quot.sound\)\)*\]" "$T/ax.txt" | grep -q .; then
+  echo "FALLO: axioma no permitido"; exit 1; fi
+echo ok
+
+echo "== 5. Los calculos exhaustivos dan lo mismo que lo guardado"
+(cd "$AQUI/nace" && python3 -B hojas4.py > "$T/h.txt" && python3 -B fb_filas.py > "$T/f.txt")
+cmp "$T/h.txt" "$AQUI/nace/hojas_transitorio.txt" && cmp "$T/f.txt" "$AQUI/nace/fb_filas.txt"
+echo ok
+echo "TODO OK"
