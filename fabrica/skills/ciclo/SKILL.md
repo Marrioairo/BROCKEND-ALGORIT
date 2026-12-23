@@ -16,7 +16,7 @@ Carga antes la guía de la especialidad si existe: `fabrica:mcp-y-plugins`, `fab
 **Salida:** cada criterio se comprueba con un comando o una observación concreta. Si falta una decisión que es del usuario, pregúntala ahora.
 
 ## 2. Criticar el diseño (goldfish)
-Lanza el agente `fabrica:goldfish` pasándole solo la ruta del archivo de trabajo, sin resumen ni justificación. Compara su resumen con tu intención, comprueba cada hallazgo y corrige el documento, no la conversación. Repite solo si el diseño cambió de fondo, como mucho una vez más. Sáltala si el cambio es pequeño y fácil de revertir.
+Lanza el agente `fabrica:goldfish` pasándole solo la ruta del archivo de trabajo, sin resumen ni justificación. Compara su resumen con tu intención, comprueba cada hallazgo y corrige el documento, no la conversación. Repite solo si el diseño cambió de fondo, como mucho una vez más. Sáltala si el cambio es pequeño y fácil de revertir; la revisión independiente de la fase 4 no se salta en código de seguridad.
 
 Si es un diseño grande (varios componentes, API pública, migraciones), sugiere al usuario EGM, el plugin de Google con revisión en varias etapas: `/egm:egm`. Solo una persona puede invocarlo.
 

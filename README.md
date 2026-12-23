@@ -70,6 +70,8 @@ python3 -m unittest discover -s fabrica/tests
 claude plugin validate fabrica
 ```
 
+El CI prueba en Linux. Las pruebas de macOS se lanzan a mano, porque GitHub tarda en asignar esas máquinas: pestaña **Actions → macOS → Run workflow**. Hazlo si cambias los hooks o `preparar.py`.
+
 ## Límites
 
 - La puerta ejecuta los comandos de `.fabrica/config.json`. Úsala solo en repositorios de confianza.

@@ -13,6 +13,7 @@ El objetivo es que quien venga después entienda y cambie el código sin miedo. 
 - **Flujo plano:** resuelve los casos especiales con salidas tempranas antes que anidar.
 - **Efectos visibles:** separa calcular de escribir en disco, red o estado. Que el nombre no oculte una modificación.
 - **Errores** tratados donde se pueda hacer algo útil; si no, que suban con contexto. Nunca los silencies. Valida en las fronteras del sistema, no en cada función.
+- **Resultados que dicen lo que les falta:** si algo no se pudo leer, interpretar o terminar, el resultado lo cuenta. "No hay nada" y "no pude mirar" son respuestas distintas.
 - **Estados inválidos imposibles:** prefiere tipos y estructuras que no los permitan a comprobaciones repartidas.
 - **Comentarios** para el porqué: restricciones, decisiones, trampas. El qué lo dice el código.
 - **Duplicación:** une lo que cambia por la misma razón. Dos trozos parecidos que evolucionan por separado no son duplicación; una abstracción equivocada cuesta más que repetir.

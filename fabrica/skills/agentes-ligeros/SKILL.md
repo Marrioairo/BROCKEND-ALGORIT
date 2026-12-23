@@ -13,7 +13,7 @@ description: Guía para agentes o buscadores ligeros en Go o Rust sobre bases de
 - Binario único, una tarea y pocas herramientas tipadas. El modelo elige herramienta y parámetros; no recibe shell ni SQL libre salvo necesidad demostrada.
 - Bucle con límites: pasos, tiempo, tokens y costo. Al agotarlos, devuelve lo parcial y lo dice.
 - Proveedor del modelo tras una interfaz pequeña, para cambiarlo y para probar con respuestas grabadas.
-- Cada respuesta cita su evidencia: `archivo:línea` o clave del registro. El código comprueba que la cita existe. Sin evidencia, responde "no encontrado".
+- Cada respuesta cita su evidencia: `archivo:línea` o clave del registro. El código comprueba que la cita existe. Sin evidencia, responde "no encontrado", y añade lo que no pudo leer: archivos sin permiso, formatos desconocidos, líneas ambiguas.
 
 ## Bases de datos
 Usuario de solo lectura con acceso únicamente a las vistas necesarias, consultas parametrizadas, tiempo máximo y límite de filas impuestos en el servidor. Si se permite SQL generado, el control real es el permiso de la base, no analizar el texto.
