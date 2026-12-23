@@ -71,13 +71,27 @@ En cada ciclo del motor la cadena izquierda recibe 3 llamadas y el contador dere
 3. Que en todo P2 largo la cinta izquierda sea una cadena de esas filas (visto en los 256 reales; sin demostrar).
 4. La condición `k ≥ 4t + 2`: en el modelo hay P2 que no la cumplen. No fallan, pero falta demostrarlo.
 
-## Novedad
-No encontré este argumento en su README, sus archivos Lean ni sus notas sobre la máquina (búsqueda por palabras).
-Revisado también su commit `06e4e22` del 23 de diciembre (`lean/FarEnd.lean`, «budget for the long P2s»), que
-trabaja la misma pregunta por otra vía: cuánto crece la cadena y qué poco se llena entre desbordamientos. Es
-complementario: ellos acotan el llenado; aquí se ve que, con dígito bajo 0, llenarse no es peligroso.
-Su resultado ayuda con el punto 3 de arriba.
-No revisé la wiki, Discord ni los pull requests abiertos.
+## Qué es de ellos y qué es nuevo (revisado el 23 de diciembre de 2026, 04:20 UTC)
+Revisado: `main` en `37669f99`, las 520 ramas y los 985 pull requests públicos de busy-beaver-explorer (código y mensajes
+de commit), sus notas de archivo sobre la máquina, busycoq (ramas y pull requests), bb6-research, google-deepmind/cryptids,
+y la wiki (no hay página de la máquina). **Nadie declara la máquina resuelta.**
+
+Ya era de ellos:
+- Que en los P2 largos reales el contador bajo vale `0…010`, `0` o está vacío (lo observaron en 56). El dígito bajo 0
+  **no es observación nuestra**.
+- Que casi todos los P2 largos (53 de 56) son un acarreo que llega a la celda desfasada, y que cada ciclo del motor hace
+  3 llamadas a la izquierda y 1 a la derecha.
+- Que con la cadena toda en 1 y extremo `1 0` la máquina se detiene (`halt_one_end`). Es compatible con lo nuestro:
+  ahí el dígito bajo es 1.
+- La reducción a un odómetro es de Google DeepMind; no decide la máquina.
+
+No lo encontré en ningún sitio:
+- `ceroShape_vuelve`: con dígito bajo 0, el P2 largo es inofensivo aunque la cadena esté llena.
+- `paridad_p2` y `paridad_x`: la paridad que explica por qué ese dígito es 0.
+
+Ellos siguen otra vía: demostrar que la cadena nunca está casi llena (`lean/FarEnd.lean`, «budget for the long P2s»).
+
+Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requests, a los que no tengo acceso.
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los tres `.lean` a la carpeta
