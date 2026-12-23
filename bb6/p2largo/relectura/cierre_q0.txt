@@ -1,0 +1,2 @@
+cerrado 1 estados; 0 fallan
+-              t0 ok  [('-', 0)]

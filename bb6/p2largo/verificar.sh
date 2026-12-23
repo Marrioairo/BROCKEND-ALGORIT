@@ -9,7 +9,7 @@ LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
 T="$(mktemp -d)"; echo "directorio limpio: $T"
 git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" | tar -x -C "$T"
 D="$T/holdouts/$M/lean"
-MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone Axiomas"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
 
 echo "== 1. Los generadores reproducen los archivos byte a byte"
@@ -40,5 +40,10 @@ echo ok
 echo "== 5. Los calculos exhaustivos dan lo mismo que lo guardado"
 (cd "$AQUI/nace" && python3 -B hojas4.py > "$T/h.txt" && python3 -B fb_filas.py > "$T/f.txt")
 cmp "$T/h.txt" "$AQUI/nace/hojas_transitorio.txt" && cmp "$T/f.txt" "$AQUI/nace/fb_filas.txt"
+echo ok
+echo "== 6. Relectura por filas: los calculos dan lo mismo que lo guardado, y el alto abstracto es real"
+(cd "$AQUI/relectura" && python3 -B cierre_q0.py > "$T/c.txt" & python3 -B "$AQUI/relectura/trans2.py" > "$T/t.txt" &
+ python3 -B "$AQUI/relectura/desf.py" > "$T/d.txt" & python3 -B "$AQUI/relectura/altoc.py" > "$T/a.txt" & wait)
+for x in c:cierre_q0 t:trans_alineado d:trans_desfasado a:alto_concreto; do cmp "$T/${x%%:*}.txt" "$AQUI/relectura/${x#*:}.txt"; done
 echo ok
 echo "TODO OK"

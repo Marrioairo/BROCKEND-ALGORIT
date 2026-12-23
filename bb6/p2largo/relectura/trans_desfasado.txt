@@ -1,0 +1,53 @@
+## D a mas alla {'MOTOR': 1690, 'TOPE': 1}
+      S0010 1 2 2 2 x 1 x 0 TOPE 10517
+## D a S0110 {'MOTOR': 319, 'TOPE': 1}
+      0 x x x 0 2 2 0 D>B TOPE 10293
+## D a S1110 {'MOTOR': 5}
+## D a S0010 {'MOTOR': 2667, 'TOPE': 1}
+      x 0 2 2 2 2 x $ TOPE 10665
+## D a S1011 {'MOTOR': 1}
+## D b mas alla {'MOTOR': 15, 'B': 1}
+## D b S0110 {'MOTOR': 5}
+## D b S1110 {'MOTOR': 5}
+## D b S0010 {'MOTOR': 1}
+## D b S1011 {'MOTOR': 1}
+## D c mas alla {'B': 3}
+## D c S0110 {'MOTOR': 3}
+## D c S1110 {'ALTO': 3}
+      [t6f] ALTO 0011010001[F]10
+      [t6t] ALTO 1011010001[F]10
+      [t7] ALTO 1011010001[F]10
+## D c S0010 {'MOTOR': 3}
+## D c S1011 {'MOTOR': 3}
+## F a mas alla {'MOTOR': 1}
+## F a S0110 {'MOTOR': 1}
+## F a S1110 {'MOTOR': 1}
+## F a S0010 {'MOTOR': 1}
+## F a S1011 {'MOTOR': 5}
+## F b mas alla {'MOTOR': 10, 'B': 1}
+## F b S0110 {'MOTOR': 5}
+## F b S1110 {'MOTOR': 5}
+## F b S0010 {'MOTOR': 1}
+## F b S1011 {'MOTOR': 1}
+## F c mas alla {'MOTOR': 1}
+## F c S0110 {'MOTOR': 1}
+## F c S1110 {'MOTOR': 1}
+## F c S0010 {'MOTOR': 1}
+## F c S1011 {'MOTOR': 319, 'TOPE': 1}
+      0 x x x 0 2 2 2 2 TOPE 10293
+## C a mas alla {'MOTOR': 1}
+## C a S0110 {'MOTOR': 1}
+## C a S1110 {'MOTOR': 1}
+## C a S0010 {'MOTOR': 1}
+## C a S1011 {'MOTOR': 5}
+## C b mas alla {'MOTOR': 10, 'B': 1}
+## C b S0110 {'MOTOR': 5}
+## C b S1110 {'MOTOR': 5}
+## C b S0010 {'MOTOR': 1}
+## C b S1011 {'MOTOR': 1}
+## C c mas alla {'MOTOR': 1}
+## C c S0110 {'MOTOR': 1}
+## C c S1110 {'MOTOR': 1}
+## C c S0010 {'MOTOR': 1}
+## C c S1011 {'MOTOR': 5}
+Counter({'MOTOR': 5112, 'B': 6, 'TOPE': 4, 'ALTO': 3})
