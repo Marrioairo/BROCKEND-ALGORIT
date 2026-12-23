@@ -1,6 +1,7 @@
 import MarCompone
 import MarXs
 import MarSitio
+import MarDesfase
 
 /-! Proyecto de MAR (TecNM), con Claude. Lista los axiomas de cada resultado principal; `verificar.sh` exige que solo
 aparezcan `propext`, `Classical.choice` y `Quot.sound` (los del nucleo de Lean), y nunca `sorryAx`. -/
@@ -27,3 +28,10 @@ aparezcan `propext`, `Classical.choice` y `Quot.sound` (los del nucleo de Lean),
 #print axioms H122751.sitio_D
 #print axioms H122751.nace_Da_cap
 #print axioms H122751.nace_Db_cap
+#print axioms H122751.rs_0110
+#print axioms H122751.rs_1110
+#print axioms H122751.rs_0010
+#print axioms H122751.rs_10110_0
+#print axioms H122751.rs_10110_1
+#print axioms H122751.rs_10110_2
+#print axioms H122751.rs_10110_x

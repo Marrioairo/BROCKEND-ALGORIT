@@ -9,7 +9,7 @@ LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
 T="$(mktemp -d)"; echo "directorio limpio: $T"
 git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" | tar -x -C "$T"
 D="$T/holdouts/$M/lean"
-MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio Axiomas"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
 
 echo "== 1. Los generadores reproducen los archivos byte a byte"
@@ -31,9 +31,9 @@ echo ok
 echo "== 4. Axiomas de los resultados principales"
 LEAN_PATH="$LEANLIB:$T/tools/lean/out:$D/out" "$LEAN" "$D/Axiomas.lean" > "$T/ax.txt" 2>&1
 cat "$T/ax.txt"
-N=$(grep -c "depends on axioms" "$T/ax.txt"); W=$(grep -c "^#print" "$D/Axiomas.lean")
+N=$(grep -cE "depends on axioms|does not depend on any axioms" "$T/ax.txt"); W=$(grep -c "^#print" "$D/Axiomas.lean")
 [ "$N" = "$W" ] || { echo "FALLO: $N de $W teoremas"; exit 1; }
-if grep -v "depends on axioms: \[\(propext\|Classical.choice\|Quot.sound\)\(, \(propext\|Classical.choice\|Quot.sound\)\)*\]" "$T/ax.txt" | grep -q .; then
+if grep -v "does not depend on any axioms" "$T/ax.txt" | grep -v "depends on axioms: \[\(propext\|Classical.choice\|Quot.sound\)\(, \(propext\|Classical.choice\|Quot.sound\)\)*\]" | grep -q .; then
   echo "FALLO: axioma no permitido"; exit 1; fi
 echo ok
 
@@ -43,7 +43,7 @@ cmp "$T/h.txt" "$AQUI/nace/hojas_transitorio.txt" && cmp "$T/f.txt" "$AQUI/nace/
 echo ok
 echo "== 6. Relectura por filas: los calculos dan lo mismo que lo guardado, y el alto abstracto es real"
 (cd "$AQUI/relectura" && python3 -B cierre_q0.py > "$T/c.txt" & python3 -B "$AQUI/relectura/trans2.py" > "$T/t.txt" &
- python3 -B "$AQUI/relectura/desf.py" > "$T/d.txt" & python3 -B "$AQUI/relectura/altoc.py" > "$T/a.txt" & wait)
-for x in c:cierre_q0 t:trans_alineado d:trans_desfasado a:alto_concreto; do cmp "$T/${x%%:*}.txt" "$AQUI/relectura/${x#*:}.txt"; done
+ python3 -B "$AQUI/relectura/desf.py" > "$T/d.txt" & python3 -B "$AQUI/relectura/desf2.py" > "$T/e.txt" & python3 -B "$AQUI/relectura/altoc.py" > "$T/a.txt" & wait)
+for x in c:cierre_q0 t:trans_alineado d:trans_desfasado e:trans_desfasado2 a:alto_concreto; do cmp "$T/${x%%:*}.txt" "$AQUI/relectura/${x#*:}.txt"; done
 echo ok
 echo "TODO OK"

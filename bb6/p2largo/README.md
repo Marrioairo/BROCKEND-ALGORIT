@@ -158,8 +158,10 @@ se llega al extremo lejano. Ambas son hipótesis.
 2. Contador derecho alineado (`trans_alineado.txt`): **los 9 casos cierran**, también F/C-b, que con el modelo de
    celdas no cerraba. Toda hoja es motor en marcha o modo B, con una cadena de tipo 0 detrás. No hay altos.
 3. Contador ya desfasado, con un desfase en cualquier región (`trans_desfasado.txt`). Hay 5.112 hojas buenas, 4 ramas
-   sin acotar (tope, sin decidir) y **3 altos**, todos en el mismo caso: respuesta D, fase c, y el desfase `1110`
-   pegado a la palabra del motor.
+   sin acotar (tope) y **3 altos**, todos en el mismo caso: respuesta D, fase c, y el desfase `1110` pegado a la palabra
+   del motor. Las 4 ramas sin acotar eran la cabeza dentro de una llamada derecha que acarrea por dígitos 2 y bloques.
+   Con la regla `RQ` (el resto del contador está alineado y devuelve la llamada en A o D, lema `rs_llama`, demostrado)
+   **ya no queda ninguna** (`desf2.py`, `trans_desfasado2.txt`): 143 motor, 6 modo B, 3 altos, los mismos.
 4. **Ese alto es real** (`alto_concreto.txt`): la cinta `10 (1010)^k | 1 [D] 010 1110 …` se detiene para todo k
    probado (1 a 8) y cualquier contador detrás. Es el `halt_one_end` del otro equipo, ahora localizado. Sale de una
    región `0110` (P2 largo) que recibe una llamada y pasa a `1110`, seguida de un desbordamiento con respuesta D.
@@ -175,10 +177,43 @@ hipótesis de sitio es exactamente la capacidad de la cadena de tablas con `t2 f
 - Dirigida a acercar una ventana impar al siguiente desbordamiento (`busca_fraccion.c`): la mejor ventana impar llegó
   al 92,5 % del camino entre dos desbordamientos, nunca al desbordamiento mismo.
 
-**Qué deja esto.** La máquina se detiene **si y solo si** llega a esa configuración: una ventana P2 impar en el momento
-exacto de un desbordamiento con respuesta D. Esto está calculado en el modelo por filas, salvo las 4 ramas sin acotar y
-las hipótesis de capacidad. Decidirla es demostrar que esa coincidencia nunca ocurre, o encontrarla. **Sigue sin
-decidir.**
+**Qué deja esto.** En el modelo por filas, y salvo las hipótesis de capacidad, la máquina se detiene **si y solo si**
+entra en un desbordamiento con respuesta D, fase c, con `1110` pegado a la palabra del motor.
+
+### Los desfases pegados viven poco (23 dic)
+
+**Demostrado (`lean/MarDesfase.lean`; sin `sorry`; `rs_10110_0` usa `propext` y `Quot.sound`, el resto ningún axioma).**
+La llamada derecha del motor entra en la región que sigue a la palabra. Si esa región es un desfase, la llamada vuelve
+en A y la deja así:
+
+| Desfase pegado | Tras una llamada derecha | Lema |
+| --- | --- | --- |
+| `0110` | `1110` | `rs_0110` |
+| `1110` | bloque alineado `1010` | `rs_1110` |
+| `0010` | bloque alineado `1010` | `rs_0010` |
+| `10110` + dígito 0 | dos bloques (si el contador que sigue cumple `RQ`) | `rs_10110_0` |
+| `10110` + dígito 1 | dos bloques | `rs_10110_1` |
+| `10110` + dígito 2 | bloque, dígito 2, resto `0`: el desfase se aleja dos regiones | `rs_10110_2` |
+| `10110` + bloque | bloque, dígito 2, resto `10`: el desfase se aleja dos regiones | `rs_10110_x` |
+
+**Inferencia (sigue de la tabla, no está escrita en Lean como un solo teorema).** Un `1110` pegado dura una sola llamada
+derecha, y el único desfase pegado que lo produce es `0110`. El motor alineado no crea desfases (`rs_llama`); nacen en
+los desbordamientos. Por tanto el alto exige **dos desbordamientos separados por a lo sumo una llamada derecha**: el
+primero deja `0110` (o `1110`) pegado y el segundo llega antes de que la segunda llamada lo alinee.
+
+**Observado (`relectura/medidas/`, máquina real; no es demostración).**
+- Desde la cinta en blanco (`desde_blanco.c`, 3·10⁹ pasos, 16 desbordamientos): entre dos desbordamientos hubo al menos
+  12 llamadas derechas, y la cifra crece. Por ejemplo, 12, 45, 172, 683… hasta 8,4 millones. El tramo alto `k` pasa
+  de 5 a 23.
+- En 31.000 desbordamientos desde cintas al azar con `k` entre 2 y 13 (`separacion.c`), el mínimo de ciclos del motor
+  hasta el siguiente desbordamiento es de 1,0 a 1,4 veces 2^(k−1). Con `k` = 0 o 1 baja a 1 ciclo, pero esas cintas no
+  aparecen desde la cinta en blanco tras el arranque (allí `k` ≥ 5).
+- Transiciones del contador en 10.500 desbordamientos (`transiciones.c`): casi siempre se pasa de alineado a alineado
+  o a un desfase nuevo. De desfase a desfase solo hubo 8 casos, y ningún alto.
+
+**Qué falta para decidirla por este camino.** Demostrar que entre dos desbordamientos hay al menos dos llamadas
+derechas. Es la cota sobre la capacidad de la cadena y sobre `k` (`k ≥ 4t+2`), que el otro equipo deja abierta.
+**Sigue sin decidir.**
 
 ## Verificar desde cero
 ```
@@ -206,5 +241,12 @@ falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
+Las medidas de `relectura/medidas/` se compilan con `gcc -O2`. Sus argumentos:
+- `transiciones N PASOS SEMILLA`;
+- `separacion N PASOS SEMILLA`;
+- `desde_blanco PASOS`.
+
+Con 600 o 1.500 arranques, 1,5 millones o 600.000 pasos y las semillas 1 a 4 se obtienen las cifras de arriba. Con
+3.000.000.000 de pasos se obtiene el recorrido desde la cinta en blanco.
