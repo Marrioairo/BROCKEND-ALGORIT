@@ -1,7 +1,7 @@
 import MarNace
 
 /-! Proyecto de MAR (TecNM), con Claude.
-**El transitorio tras un desbordamiento, compuesto** (6 de los 9 casos). El motor hace la llamada que desborda
+**El transitorio tras un desbordamiento, compuesto** (7 de los 9 casos). El motor hace la llamada que desborda
 desde la celda `1` de su pie; el contador derecho esta alineado (`rencs rs rend`). La cadena responde a esa llamada
 segun `Brk` y despues sigue el protocolo `Q0d` (respuesta D) o `Q2` (respuestas F y C), como en Break.lean y ReType.lean
 de fractal-geometry-explorer/busy-beaver-explorer (commit 050be45).
@@ -83,6 +83,25 @@ theorem nace_Cc (L X X1 : Tape) (rs : List RReg) (hok : RsOk rs) (h : Brk .C L X
     Acaba ⟨L, cons true (wt0 (rencs rs rend)), .D⟩ :=
   ⟨false, _, _, C_c L X X1 _ h h1, limpio rs hok _⟩
 
+/-- Respuesta D, fase c, si la primera celda de la cadena devuelta es 0 (generado por gen_nace.py). -/
+theorem D_c0 (L Xp R : Tape) (h : Brk .D L (cons false (Xp))) :
+    Reach ⟨L, cons true (cons false (cons true (cons false (R)))), .D⟩
+      ⟨cons false (cons false (cons true (cons false (cons true (Xp))))), R, .B⟩ := by
+  exact reach_trans (⟨1, rfl⟩ : Reach ⟨L, cons true (cons false (cons true (cons false (R)))), .D⟩ ⟨tail L, cons (L 0) (cons false (cons false (cons true (cons false (R))))), .D⟩) (reach_trans (h.1 (cons false (cons false (cons true (cons false (R)))))) (reach_trans (⟨1, rfl⟩ : Reach ⟨L, cons false (cons false (cons true (cons false (R)))), .B⟩ ⟨tail L, cons (L 0) (cons false (cons false (cons true (cons false (R))))), .C⟩) (reach_trans (h.2 (cons false (cons false (cons true (cons false (R)))))) ((⟨8, rfl⟩ : Reach ⟨cons false (Xp), cons false (cons false (cons true (cons false (R)))), .D⟩ ⟨cons false (cons false (cons true (cons false (cons true (Xp))))), R, .B⟩)))))
+
+/-- Respuesta D, fase c. Hipotesis explicita: la cadena re-tipada `X` empieza (junto al motor) por una celda 0; asi
+empiezan todas las filas de tipo 3 (`t6`, `t7`), que son las que pueden encabezarla tras la respuesta D. Y sitio para
+el modo B. -/
+theorem nace_Dc (L Xp : Tape) (rs : List RReg) (hok : RsOk rs) (h : Brk .D L (cons false Xp))
+    (hs : Sitio (3 ^ (rs.length + 1)) (cons false (cons true Xp))) :
+    Acaba ⟨L, cons true (wt0 (rencs rs rend)), .D⟩ :=
+  acaba_antes (D_c0 L Xp _ h) (modoB rs.length rs (Nat.le_refl _) hok _ hs)
+
+/-- Las filas de tipo 3 empiezan por 0. -/
+theorem tipo3_cero (r : TReg) (hr : r.ty = 3) (Y : Tape) : ∃ Xp, r.enc Y = cons false Xp := by
+  cases r <;> simp only [TReg.ty] at hr <;> first | omega | (rename_i b; cases b) | skip
+  all_goals exact ⟨_, rfl⟩
+
 end H122751
 
 #print axioms H122751.nace_Da
@@ -91,3 +110,5 @@ end H122751
 #print axioms H122751.nace_Ca
 #print axioms H122751.nace_Fc
 #print axioms H122751.nace_Cc
+#print axioms H122751.nace_Dc
+#print axioms H122751.tipo3_cero

@@ -95,19 +95,25 @@ multiplicador `t5`, y P depende de la fila de cabeza de la cadena re-tipada. Con
 (`cstep`), así que P queda determinada. Con C puede ser `t18`, y P no se decide localmente.
 
 ### Compuesto (`lean/MarCompone.lean`; axiomas `propext`, `Quot.sound`; sin `sorry`)
-Seis de los nueve casos: `nace_Da`, `nace_Db` (respuesta D, fases a y b), `nace_Fa`, `nace_Ca` (fase a), `nace_Fc`,
-`nace_Cc` (fase c). Cada uno parte de la llamada que desborda, con un contador derecho alineado de cualquier longitud,
+Siete de los nueve casos: `nace_Da`, `nace_Db` (respuesta D, fases a y b), `nace_Fa`, `nace_Ca` (fase a), `nace_Fc`,
+`nace_Cc`, `nace_Dc` (fase c). `nace_Dc` lleva una hipótesis explícita de una celda: la cadena devuelta empieza por 0.
+Así empiezan las filas de tipo 3 (`tipo3_cero`), que son las que la encabezan tras la respuesta D según `okD` del otro
+equipo (no lo enlacé en Lean). Cada uno parte de la llamada que desborda, con un contador derecho alineado de cualquier longitud,
 y concluye `Acaba`. Las hipótesis son los protocolos de la cadena re-tipada (`Brk`, `Q0d`, `Q2`), tomados de los
 archivos del otro equipo. Solo en D hay además una hipótesis de sitio, y solo hace falta si el contador empieza por un
 bloque x2.
 
 ### Falta
-1. Los otros tres casos: respuesta D en la fase c, y respuestas F y C en la fase b. Tienen que ver celdas de la cadena
-   re-tipada: en D-c, las primeras celdas que devuelve `Brk`; en F/C-b, la fila de cabeza (t16 o t18). Hace falta una
-   hipótesis sobre la forma de la cadena, o la relectura.
+1. Respuestas F y C en la fase b. Una hipótesis pequeña no basta (`nace/fb_filas.py`, `nace/fb_filas.txt`). Tras el
+   token del contador, la cabeza vuelve a la cadena re-tipada y lee su fila de cabeza (tipo 2: t15 a t18):
+   - token 1: acaba bien con cualquier fila;
+   - token x: modo B;
+   - token 2: vuelve al estado D sobre el contador, pero con filas locales nuevas delante de la cadena, así que se repite
+     con otra cadena: hace falta inducción sobre la forma de la cadena, no sobre una celda;
+   - contador vacío: sale del protocolo Q2 en todas las filas (es la excepción ya señalada).
+   Es la misma razón que bloquea el otro camino: hace falta la forma de la cadena re-tipada fila a fila (la relectura).
 2. Hipótesis de sitio: la cadena re-tipada debe aceptar unas `3^(longitud del contador derecho + 1)` llamadas. Es la
    «carrera» que el otro equipo ya señaló. Hay que demostrarla o dejarla como hipótesis explícita.
-3. La excepción C + `t18`.
 4. Los desbordamientos con el contador ya desfasado (los 3 casos impares observados).
 
 ## Qué falta para decidirla

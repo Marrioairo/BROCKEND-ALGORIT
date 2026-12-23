@@ -1,0 +1,20 @@
+t16 false        F41 (token 1)          llamadas X3   izquierda 1011010001    estado C
+t16 false        F42 (token 2)          llamadas X30  izquierda 1011011010    estado D
+t16 false        F4x (token x)          llamadas X3   izquierda 10110110100   estado B
+t16 false        F4f (contador vacio)   -- sin protocolo
+t16 true / t18   F41 (token 1)          llamadas X6   izquierda 1011010001    estado C
+t16 true / t18   F42 (token 2)          llamadas X33  izquierda 1011011010    estado D
+t16 true / t18   F4x (token x)          llamadas X6   izquierda 10110110100   estado B
+t16 true / t18   F4f (contador vacio)   -- sin protocolo
+t15              F41 (token 1)          llamadas X2   izquierda 01011010001   estado C
+t15              F42 (token 2)          llamadas X7   izquierda 00011011010   estado D
+t15              F4x (token x)          llamadas X2   izquierda 010110110100  estado B
+t15              F4f (contador vacio)   -- sin protocolo
+t17 false        F41 (token 1)          llamadas X1   izquierda 00011010001   estado C
+t17 false        F42 (token 2)          llamadas X5   izquierda 01011011010   estado D
+t17 false        F4x (token x)          llamadas X1   izquierda 000110110100  estado B
+t17 false        F4f (contador vacio)   -- sin protocolo
+t17 true         F41 (token 1)          llamadas X1   izquierda 01011010001   estado C
+t17 true         F42 (token 2)          llamadas X6   izquierda 00011011010   estado D
+t17 true         F4x (token x)          llamadas X1   izquierda 010110110100  estado B
+t17 true         F4f (contador vacio)   -- sin protocolo

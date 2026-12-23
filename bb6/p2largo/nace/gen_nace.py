@@ -31,7 +31,7 @@ def corre(t,h,q,fin,L,R,prot,hip,nL,ind,maxs=400):
                 elif q=='C':
                     pr.append(f'({p[1]}.2 ({dere}))');q=p[2];prot=prot[1:]
                     if len(p)>4:
-                        cel=p[4];L=p[3];t=cel[::-1]+t;h=len(cel)-1
+                        cel=p[4];L=p[3];t=cel[::-1]+t;h=len(cel)
                         s=0;ini=conf(t,h,L,R,q);continue
                     L=p[3]
                 else:raise Fallo('brk '+q)
