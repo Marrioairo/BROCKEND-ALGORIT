@@ -47,6 +47,10 @@ Idea de la prueba:
 
 ## Novedad
 No encontré este argumento en su README, sus archivos Lean ni sus notas sobre la máquina (búsqueda por palabras).
+Revisado también su commit `06e4e22` del 23 de diciembre (`lean/FarEnd.lean`, «budget for the long P2s»), que
+trabaja la misma pregunta por otra vía: cuánto crece la cadena y qué poco se llena entre desbordamientos. Es
+complementario: ellos acotan el llenado; aquí se ve que, con dígito bajo 0, llenarse no es peligroso.
+Su resultado ayuda con el punto 3 de arriba.
 No revisé la wiki, Discord ni los pull requests abiertos.
 
 ## Reproducir
