@@ -162,6 +162,12 @@ se llega al extremo lejano. Ambas son hipótesis.
    del motor. Las 4 ramas sin acotar eran la cabeza dentro de una llamada derecha que acarrea por dígitos 2 y bloques.
    Con la regla `RQ` (el resto del contador está alineado y devuelve la llamada en A o D, lema `rs_llama`, demostrado)
    **ya no queda ninguna** (`desf2.py`, `trans_desfasado2.txt`): 143 motor, 6 modo B, 3 altos, los mismos.
+   **Corrección (24 dic):** esas 6 hojas en modo B no son seguras. `modoB` solo está demostrado para un contador
+   alineado, y en esas hojas el desfase todavía no se ha leído. Al dejar correr el modo B (`desf3.py`,
+   `trans_desfasado3.txt`, enumeración hasta 6 tokens) aparecen 296 altos más. Todos están en el caso D-c y siguen la
+   misma regla: el barrido en B cruza dígitos 0 y bloques x sin tocarlos y se detiene en el primer `1110`. Un 1 o un
+   2 delante lo evita. Para cada d ≤ 5 y cada fila de cabeza (`t6f`, `t6t`, `t7`) se detienen exactamente los 2^d
+   prefijos de 0 y x. En d = 6 la enumeración se corta por el tope.
 4. **Ese alto es real** (`alto_concreto.txt`): la cinta `10 (1010)^k | 1 [D] 010 1110 …` se detiene para todo k
    probado (1 a 8) y cualquier contador detrás. Es el `halt_one_end` del otro equipo, ahora localizado. Sale de una
    región `0110` (P2 largo) que recibe una llamada y pasa a `1110`, seguida de un desbordamiento con respuesta D.
@@ -177,8 +183,10 @@ hipótesis de sitio es exactamente la capacidad de la cadena de tablas con `t2 f
 - Dirigida a acercar una ventana impar al siguiente desbordamiento (`busca_fraccion.c`): la mejor ventana impar llegó
   al 92,5 % del camino entre dos desbordamientos, nunca al desbordamiento mismo.
 
-**Qué deja esto.** En el modelo por filas, y salvo las hipótesis de capacidad, la máquina se detiene **si y solo si**
-entra en un desbordamiento con respuesta D, fase c, con `1110` pegado a la palabra del motor.
+**Qué deja esto (corregido el 24 dic).** En el modelo por filas, y salvo las hipótesis de capacidad, la máquina se
+detiene **si y solo si** hay un desbordamiento con respuesta D en la fase c mientras el contador derecho lee
+`(0 | x)* 1110`. Es decir, ceros y bloques, y después el desfase `1110`. La regla está calculada hasta 5 tokens, no
+demostrada para toda longitud. Antes este README decía «`1110` pegado a la palabra»; eso era incorrecto.
 
 ### Los desfases pegados viven poco (23 dic)
 
@@ -196,10 +204,16 @@ en A y la deja así:
 | `10110` + dígito 2 | bloque, dígito 2, resto `0`: el desfase se aleja dos regiones | `rs_10110_2` |
 | `10110` + bloque | bloque, dígito 2, resto `10`: el desfase se aleja dos regiones | `rs_10110_x` |
 
-**Inferencia (sigue de la tabla, no está escrita en Lean como un solo teorema).** Un `1110` pegado dura una sola llamada
-derecha, y el único desfase pegado que lo produce es `0110`. El motor alineado no crea desfases (`rs_llama`); nacen en
-los desbordamientos. Por tanto el alto exige **dos desbordamientos separados por a lo sumo una llamada derecha**: el
-primero deja `0110` (o `1110`) pegado y el segundo llega antes de que la segunda llamada lo alinee.
+**Lo que se dedujo de la tabla era incorrecto (corregido el 24 dic).** El 23 dic este README sacaba de la tabla que
+el alto exigía dos desbordamientos separados por a lo sumo una llamada derecha. Partía de que solo un `1110` pegado
+puede llevar al alto, y eso es falso (ver el punto 3). Lo que sí sigue en pie, como inferencia:
+- un `1110` nace cuando un acarreo llega a un `0110`; ese acarreo deja en 0 los dígitos 2 que cruza, así que el
+  contador queda como `0…0 1110`, que es el patrón del alto;
+- la llamada derecha siguiente pone un 1 en el primer dígito y el patrón desaparece.
+
+Así que el alto exige un desbordamiento D-c **en el ciclo que sigue** a un acarreo largo que llega a un `0110` impar.
+Es la misma reducción que el otro equipo ya tiene: una ventana P2 larga cuyo +3 atraviesa toda la cadena
+(`LongP2.lean`, `Chain.lean`). No es nueva. La tabla de arriba sigue demostrada.
 
 **Observado (`relectura/medidas/`, máquina real; no es demostración).**
 - Desde la cinta en blanco (`desde_blanco.c`, 3·10⁹ pasos, 16 desbordamientos): entre dos desbordamientos hubo al menos
@@ -211,9 +225,11 @@ primero deja `0110` (o `1110`) pegado y el segundo llega antes de que la segunda
 - Transiciones del contador en 10.500 desbordamientos (`transiciones.c`): casi siempre se pasa de alineado a alineado
   o a un desfase nuevo. De desfase a desfase solo hubo 8 casos, y ningún alto.
 
-**Qué falta para decidirla por este camino.** Demostrar que entre dos desbordamientos hay al menos dos llamadas
-derechas. Es la cota sobre la capacidad de la cadena y sobre `k` (`k ≥ 4t+2`), que el otro equipo deja abierta.
-**Sigue sin decidir.**
+Las medidas de separación entre desbordamientos siguen siendo ciertas, pero ya no deciden nada: el acarreo largo no
+tiene por qué ocurrir justo después de un desbordamiento.
+
+**Sigue sin decidir.** Lo que falta es el lema abierto del otro equipo: el +3 de un P2 largo nunca atraviesa toda la
+cadena.
 
 ## Verificar desde cero
 ```

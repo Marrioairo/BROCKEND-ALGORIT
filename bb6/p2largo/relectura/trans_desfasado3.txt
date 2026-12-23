@@ -1,0 +1,31 @@
+## D a {'MOTOR': 16}
+## D b {'MOTOR': 15, 'B': 1}
+## D c {'MOTOR': 3381, 'ALTO': 296, 'B': 146, 'TOPE': 1}
+      [t6t] x 0 x 0 x 2 0 TOPE 6329
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 0) 1
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 1) 2
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 2) 4
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 3) 8
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 4) 16
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 5) 32
+    ALTO ('[t6f]', 'S1110', 'solo 0 y x delante', 6) 64
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 0) 1
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 1) 2
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 2) 4
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 3) 8
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 4) 16
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 5) 32
+    ALTO ('[t6t]', 'S1110', 'solo 0 y x delante', 6) 43
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 0) 1
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 1) 2
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 2) 4
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 3) 8
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 4) 16
+    ALTO ('[t7]', 'S1110', 'solo 0 y x delante', 5) 32
+## F a {'MOTOR': 1}
+## F b {'MOTOR': 10, 'B': 1}
+## F c {'MOTOR': 1}
+## C a {'MOTOR': 1}
+## C b {'MOTOR': 10, 'B': 1}
+## C c {'MOTOR': 1}
+Counter({'MOTOR': 3436, 'ALTO': 296, 'B': 149, 'TOPE': 1})
