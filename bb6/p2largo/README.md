@@ -63,13 +63,45 @@ En cada ciclo del motor la cadena izquierda recibe 3 llamadas y el contador dere
 - «Basta un 0 en cualquier lugar de la cadena»: falso. Tras un 0, un bloque puede dar `(0, F)` y un dígito 1
   posterior lo convierte en `(0, D)`, el caso malo.
 
+## Tercera parte: el transitorio tras un desbordamiento (en curso)
+
+Objetivo: si el contador derecho está alineado al desbordar, el transitorio acaba con el motor en marcha y, si deja una
+celda desfasada, la paridad P es par. **No está demostrado entero.** Estado:
+
+### Demostrado (`lean/MarNaceReglas.lean`, `lean/MarNace.lean`; axiomas `propext`, `Quot.sound`; sin `sorry`)
+- 48 transiciones del transitorio, con la cadena izquierda abstracta (solo se usan sus protocolos) y la derecha
+  abstracta. Las escribe `nace/gen_mod.py`, que reproduce el archivo byte a byte.
+- `modoB`: si la cabeza entra en estado B en un contador alineado de cualquier longitud, el transitorio acaba bien,
+  siempre que la cadena izquierda acepte `3^(longitud+1)` llamadas. «Acaba bien» quiere decir que el motor queda en
+  marcha con un dígito al pie de la cadena y la derecha es: alineada, o un desfase con P par, o `1 110`, que una sola
+  llamada convierte en un bloque `1010` alineado.
+- `restos`, `resto1`: los restos que deja el transitorio se leen así.
+
+### Calculado (exhaustivo, `nace/hojas2.py`, `nace/hojas_transitorio.txt`)
+Hay 9 casos: 3 respuestas de la cadena (D, F, C) por 3 fases del motor. Se recorre el árbol entero; los dígitos de la
+derecha se ramifican al leerlos. **Todas las ramas son finitas**, sin ciclos, altos ni llamadas fuera de protocolo.
+Cada hoja es una de estas:
+- motor en marcha sobre un contador alineado (sin desfase);
+- entrada en modo B (cubierta por `modoB`);
+- desfase con P par (`resto1`).
+
+**Excepción.** Respuesta F o C, fase `b000`, primer dígito derecho 2 o contador vacío. El pie de la cadena es un
+multiplicador `t5`, y P depende de la fila de cabeza de la cadena re-tipada. Con F esa fila es siempre `t16 false`
+(`cstep`), así que P queda determinada. Con C puede ser `t18`, y P no se decide localmente.
+
+### Falta
+1. Componer: la etapa de la rotura + `modoB` + las hojas, en un solo teorema.
+2. Hipótesis de sitio: la cadena re-tipada debe aceptar unas `3^(longitud del contador derecho + 1)` llamadas. Es la
+   «carrera» que el otro equipo ya señaló. Hay que demostrarla o dejarla como hipótesis explícita.
+3. La excepción C + `t18`.
+4. Los desbordamientos con el contador ya desfasado (los 3 casos impares observados).
+
 ## Qué falta para decidirla
-1. **P es par al nacer el desfase**, si el contador derecho estaba alineado al desbordar. Calculado, sin demostrar.
-   Es ahora la pieza central: una afirmación sobre el transitorio, sin exponenciales.
-2. Los desbordamientos con contador ya desfasado: hay que tratarlos aparte. El otro equipo cuenta 464 inicios limpios de
-   471 desbordamientos en la corrida real.
-3. Que en todo P2 largo la cinta izquierda sea una cadena de esas filas (visto en los 256 reales; sin demostrar).
-4. La condición `k ≥ 4t + 2`: en el modelo hay P2 que no la cumplen. No fallan, pero falta demostrarlo.
+1. La tercera parte, arriba.
+2. Que en todo P2 largo la cinta izquierda sea una cadena de esas filas (visto en los 256 reales; sin demostrar). Tras
+   un desbordamiento la cadena está re-tipada; hace falta la relectura (`Reread.lean` del otro equipo) para conectar
+   con `ceroShape`.
+3. La condición `k ≥ 4t + 2`.
 
 ## Qué es de ellos y qué es nuevo (revisado el 23 de diciembre de 2026, 04:20 UTC)
 Revisado: `main` en `37669f99`, las 520 ramas y los 985 pull requests públicos de busy-beaver-explorer (código y mensajes
@@ -94,6 +126,6 @@ Ellos siguen otra vía: demostrar que la cadena nunca está casi llena (`lean/Fa
 Sin revisar: Discord, y el texto de los issues y de los comentarios en pull requests, a los que no tengo acceso.
 
 ## Reproducir
-`gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los tres `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
+`gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, después de `Room.lean` y `Engine.lean`. Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
