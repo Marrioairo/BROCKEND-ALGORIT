@@ -236,6 +236,38 @@ tiene por qué ocurrir justo después de un desbordamiento.
 **Sigue sin decidir.** Lo que falta es el lema abierto del otro equipo: el +3 de un P2 largo nunca atraviesa toda la
 cadena.
 
+## Quinta parte: el extremo del motor (24 dic; observado, no demostrado)
+
+**Contexto (del otro equipo, README del 23 dic).** Entre un desbordamiento y el siguiente, la cadena se predice con
+`casc`, el llenado hasta la capacidad y la relectura. Los cambios que la predicción no explica están en el extremo del
+motor, donde el transitorio pasa palabras del contador derecho a la cadena. Les falta la regla de cuántas palabras
+pasan y con cuántos bloques. En su registro, 124 de 459 pares son exactos: «la cadena predicha más un dígito»
+(`front.py`).
+
+**Observado (`relectura/motor/`).** Con sus funciones (`casc.py` y `refill.py` del commit `050be45`, solo lectura) se
+predijo la cadena siguiente en 1.309 pares de desbordamientos de nuestras propias corridas, y se comparó con la real.
+Las corridas son: desde la cinta en blanco, desde cadenas al azar y desde cuatro palabras reales suyas con k = 4t+2.
+En **1.308 de 1.309** la cadena real es la predicha seguida de d dígitos 1 en el extremo del motor, con:
+- d = 2 + j, si el primer token del contador tras la palabra es un dígito 0 o 1 seguido de j bloques x2;
+- d = 1, si es un dígito 2 o un bloque x2.
+
+El par que no cumple es el primero desde la cinta en blanco, con el contador vacío.
+
+**Por qué no alcanza.**
+- Ninguno de los 1.309 pares tiene bloques en la cadena predicha, y todos son de tipo `brkD`. En nuestras cintas los
+  bloques desaparecen en el primer desbordamiento, o la cadena no se lee como filas Q0 (1.057 pares descartados).
+- Sus 114 casos «más largo que la cadena siguiente» y los desplazamientos del motor hacia la izquierda no aparecen
+  aquí. La regla no los cubre.
+- Lo que necesitan es justamente de dónde salen los bloques. Para eso hacen falta los contextos reales de sus
+  desbordamientos, que salen de su corrida acelerada (`preov_5.4e279.txt`, no está en su repositorio).
+- Un primer intento de medirlo con sus cadenas y contadores al azar, por la posición del motor, no sirvió: la medida de
+  la celda del motor salió inconsistente.
+
+Son dos enfoques que se quedan cortos por la misma razón. Esta línea queda aquí, como resultado parcial.
+
+Reproducir: `python3 -I relectura/motor/regla_motor.py RUTA/busy-beaver-explorer relectura/motor/volcados/*.txt.gz`
+(salida guardada en `regla_motor.txt`; los volcados salen de `dump.c`, `dump2.c` y `dump3.c`).
+
 ## Verificar desde cero
 ```
 LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
@@ -246,7 +278,8 @@ El script trabaja en un directorio temporal nuevo:
 - comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
 - compila todo sin caché;
 - exige que los 34 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
-- repite los cálculos exhaustivos y los compara con los guardados.
+- repite los cálculos exhaustivos y los compara con los guardados;
+- repite el análisis de la regla del extremo del motor sobre los volcados guardados.
 
 Resultado (24 dic 2026, clon limpio de esta rama, commit `67a8557`): **todo OK**, con 34 resultados en Lean y la
 relectura reproducida, incluidas `desf2.py` y `desf3.py`. Tarda unos 2 minutos. El verificador

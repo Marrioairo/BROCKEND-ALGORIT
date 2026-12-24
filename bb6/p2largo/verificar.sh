@@ -7,7 +7,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 UP="$1"; COMMIT=050be45; M=1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---
 LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
 T="$(mktemp -d)"; echo "directorio limpio: $T"
-git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" | tar -x -C "$T"
+git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" "holdouts/$M/py/transient" | tar -x -C "$T"
 D="$T/holdouts/$M/lean"
 MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
@@ -45,5 +45,9 @@ echo "== 6. Relectura por filas: los calculos dan lo mismo que lo guardado, y el
 (cd "$AQUI/relectura" && python3 -B cierre_q0.py > "$T/c.txt" & python3 -B "$AQUI/relectura/trans2.py" > "$T/t.txt" &
  python3 -B "$AQUI/relectura/desf.py" > "$T/d.txt" & python3 -B "$AQUI/relectura/desf2.py" > "$T/e.txt" & python3 -B "$AQUI/relectura/desf3.py" > "$T/g.txt" & python3 -B "$AQUI/relectura/altoc.py" > "$T/a.txt" & wait)
 for x in c:cierre_q0 t:trans_alineado d:trans_desfasado e:trans_desfasado2 g:trans_desfasado3 a:alto_concreto; do cmp "$T/${x%%:*}.txt" "$AQUI/relectura/${x#*:}.txt"; done
+echo ok
+echo "== 7. Regla del extremo del motor (observada): el analisis de los volcados da lo mismo que lo guardado"
+(cd "$AQUI/relectura/motor" && python3 -I regla_motor.py "$T" volcados/*.txt.gz > "$T/m.txt")
+cmp "$T/m.txt" "$AQUI/relectura/motor/regla_motor.txt"
 echo ok
 echo "TODO OK"
