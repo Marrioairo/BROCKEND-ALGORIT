@@ -438,17 +438,76 @@ variantes). Se elige la peor variante y su acelerador lleva esa cinta al desbord
   2 o 3 desbordamientos (`adversario_ex_*.txt`).
 - Aun así, `casc` da resultado en todas las cadenas que deja: 26 de 26, casi todas absorbidas
   (`casc_fotos.txt`, `fotos_adversario_*.txt`).
-- Si el adversario minimiza φ = (dígitos) − log2(3)·(bloques), φ crece en cada desbordamiento en las 8 corridas,
-  también cuando minimiza el mínimo de φ por bloque o d − c·t con c de 2 a 3,5 (`adversario_phi_*.txt`,
-  `adversario_casc_*.txt`).
+- φ = (dígitos) − log2(3)·(bloques) no baja nunca en las 16 corridas guardadas (`adversario_*.txt`), aunque a veces
+  se queda igual, ni cuando el adversario minimiza φ, el mínimo de φ por bloque o d − c·t con c de 2 a 3,5. *Antes
+  decía «crece en cada desbordamiento»; no es así siempre.*
 - No hubo ningún alto.
 - Sin explicar: en una corrida las 300 variantes salieron ilegibles en el sexto paso.
 
 **Qué deja.** Cobrar 4 bits por bloque es demasiado: con un contador adverso, ni `k ≥ 4t + 2` ni la densidad se
 conservan. Sin embargo, `casc` sigue dando resultado. Lo observado apunta a un coste real de unos log2(3) bits por
-bloque (un multiplicador divide las llamadas entre 3). El paso siguiente es un lema de holgura con ese coste, por
-niveles (como el «levels» del otro equipo), y comprobar si φ se conserva para cualquier contador. Si se conserva, no
-hace falta la regla del extremo del motor.
+bloque (un multiplicador divide las llamadas entre 3). Eso es la décima parte.
+
+## Décima parte: holgura fina y la carrera (24 dic; fase 3)
+
+### Demostrado (`lean/MarFina.lean`, `lean/MarFinaP2.lean`; axiomas `propext`, `Classical.choice`, `Quot.sound`)
+- `hol k rs` cuenta la holgura en llamadas desde el extremo lejano: empieza en 2^k − 1, un dígito la lleva a 2h + 1 y
+  un bloque a (h − 2)/3. `fina k rs` pide k ≥ 1 y h ≥ 2 antes de cada bloque.
+- **`casc_fina`**: si la cadena es fina, `casc` da resultado y la cadena re-tipada admite `hol` llamadas (6·hol + 5
+  tras una ruptura F o C).
+  - Lo que lo permite es guardar más tras F o C: el dígito siguiente se vuelve multiplicador y las gasta.
+  - Cada bloque cuesta log2(3) bits y no 4. La condición `k ≥ 4t + 2` de ellos y la densidad de la novena parte la
+    implican: comprobado en 150.000 cadenas al azar; en Lean solo está que la densidad implica la condición de ellos.
+- **`finaShape_vuelve`**: un P2 largo sobre una cadena fina con `hol ≥ 3` es inofensivo, salvo que la cadena desborde
+  con D en la primera llamada (`casc = (0, D)`).
+- **`finaShape_cero`**: con un dígito 0 debajo de los bloques, ese caso no ocurre.
+- **`halts_needs_p2_no_fina`**: si la máquina se detiene, pasa por un P2 largo cuya cinta izquierda no es una
+  cadena que absorba el +3 (`chainShape` de ellos), ni una cadena fina que resista la primera llamada.
+
+Así que, para cadenas bien formadas, **la condición de sitio deja de ser un obstáculo**. Lo que queda es exactamente
+`casc = (0, D)`: que el P2 largo llegue con la cadena llena del todo y dígito bajo 1.
+
+### Calculado
+- `fina.py` (`fina.txt`):
+  - 150.000 cadenas al azar: 83.307 finas, 0 contraejemplos;
+  - control negativo (bloque (h + 3)/3): 7.321 contraejemplos;
+  - las 403 + 486 cadenas reales y las 26 que deja el adversario son finas, con al menos 14 bits de holgura antes
+    de cada bloque.
+- `phi_real.py` (`phi_real.txt`):
+  - desde el hub, φ no baja en ninguno de los 402 pares de desbordamientos reales, y sube 1,94 de media;
+  - desde el punto del otro equipo baja en 98 de 479 (hasta −22,7). Leído desde el hub sí es monótono.
+- `carrera.py` (`carrera.txt`).
+  - `modoB` (tercera parte) pide 3^(n+1) llamadas, con n la longitud del contador derecho. Desde el hub, n + 1 supera
+    φ/log2(3) en 337 de 403 desbordamientos: **cobrar el contador entero no cabe**.
+  - El prefijo `(0 | x)*` que cruza el barrido mide como mucho 10 fichas, con un margen mínimo de 6,5 fichas.
+
+### La carrera (calculado; `nacen.c`, `nacen.txt`, `pendientes.py`, `pendientes.txt`)
+Sea un contador derecho alineado al desbordar que empieza por `0^J`. Entonces el desfase nace J fichas adentro, y el
+P2 largo que lo resuelve llega unos 3^J pasos después:
+- con J = 12, a los 545.643 pasos;
+- con 16 ceros, sigue pendiente a 1,5·10^9 pasos.
+Así que el tiempo que separa el desbordamiento del P2 largo **no es pequeño** frente a la capacidad (2^φ ≈ 3^φ/1,585):
+depende de cuántos ceros tenga el contador. La hipótesis «los P2 largos llegan pronto» queda refutada para contadores
+arbitrarios. En la máquina real el prefijo es corto (10 como mucho), y eso no está demostrado.
+
+### Búsqueda dirigida de altos (calculado; `alto_dirigido.c`, `alto_dirigido.txt`)
+- **Método.** Cadena bien formada pequeña (k de 2 a 9), contador alineado con un prefijo de ceros del tamaño de la
+  capacidad y hasta 5 desbordamientos.
+- **Resultado.** 60.000 arranques: 1 P2 impar y 0 altos.
+- **Controles (`prueba_detector.py`):**
+  - igual que un simulador aparte en 300 cintas;
+  - detecta la ventana impar conocida y no su variante con dígito 0;
+  - reproduce el alto conocido en los pasos 34, 58 y 118.
+- Los controles encontraron dos fallos en el programa antes de dar resultados: el detector miraba una celda
+  desplazada, y el estado inicial se tomaba mal. Las cifras de arriba son las de después de corregirlos.
+
+**Qué deja.** El P2 impar necesita que el contador ya venga desfasado al desbordar (segunda parte). Un prefijo largo
+de ceros alarga la vida del desfase hasta el desbordamiento siguiente, y aun así casi no produce P2 impares. Lo
+abierto es la conjunción de tres cosas:
+1. un desfase vivo al desbordar;
+2. dígito bajo 1;
+3. la cadena llena del todo (`casc = (0, D)`).
+`halts_needs_p2_no_fina` reduce el alto a esa conjunción. Nadie la ha descartado, ni nosotros ni el otro equipo.
 
 ## Verificar desde cero
 ```
@@ -459,10 +518,11 @@ El script trabaja en un directorio temporal nuevo:
 - comprueba que los generadores reproducen `MarVentana.lean` y `MarNaceReglas.lean` byte a byte;
 - comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
 - compila todo sin caché;
-- exige que los 37 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
+- exige que los 42 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
 - repite los cálculos exhaustivos y los compara con los guardados;
 - repite el análisis de la regla del extremo del motor sobre los volcados guardados;
-- repite las pruebas de la holgura por densidad y `casc` sobre las fotos guardadas.
+- repite las pruebas de la holgura (densidad, fina, φ, carrera) y `casc` sobre las fotos guardadas;
+- compila los programas de búsqueda y repite sus controles contra un simulador aparte.
 
 Resultado (24 dic 2026, clon limpio de esta rama, commit `24c22c4`): **todo OK**, con 34 resultados en Lean y la
 relectura reproducida, incluidas `desf2.py`, `desf3.py` y la regla del extremo del motor. Tarda unos 2 minutos. El verificador
@@ -479,7 +539,7 @@ falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, MarBarrido, MarHolgura, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, MarBarrido, MarHolgura, MarFina, MarFinaP2, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
 Las medidas de `relectura/medidas/` se compilan con `gcc -O2`. Sus argumentos:
 - `transiciones N PASOS SEMILLA`;

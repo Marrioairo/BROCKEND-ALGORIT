@@ -1,0 +1,8 @@
+100 0x000000002x21 14 3^n=4.8e+06 desborda 303 ultimo P2 tras 0 (n 0) pendiente 0 alto 0
+110 0x000000012211 14 3^n=4.8e+06 desborda 310 ultimo P2 tras 1469983 (n 1) pendiente 0 alto 0
+110 x0x000x0000001x220 18 3^n=3.9e+08 desborda 282 ultimo P2 tras 0 (n 0) pendiente 0 alto 0
+110 xx00000x0000221002 18 3^n=3.9e+08 desborda 282 ultimo P2 tras 545643 (n 1) pendiente 0 alto 0
+110 x000000xx00002x10xx0 20 3^n=3.5e+09 desborda 282 ultimo P2 tras 0 (n 0) pendiente 0 alto 0
+100 0x0000022x0xx0x20202 20 3^n=3.5e+09 desborda 313 ultimo P2 tras 0 (n 0) pendiente 0 alto 0
+100 x2xx01x000xx1x00222111 22 3^n=3.1e+10 desborda 425 ultimo P2 tras 866333 (n 1) pendiente 0 alto 0
+110 x0000000000000000x2220 22 3^n=3.1e+10 desborda 340 ultimo P2 tras 0 (n 0) pendiente 1 alto 0

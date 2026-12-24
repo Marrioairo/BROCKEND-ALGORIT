@@ -1,0 +1,8 @@
+bloque (h-2)/3: [('casc sin resultado', 34828), ('densas', 37171), ('finas', 83307), ('malas', 0), ('no finas con resultado', 31865)]
+control negativo (h+3)/3: [('casc sin resultado', 4381), ('densas', 4986), ('finas', 13769), ('malas', 7321), ('no finas con resultado', 1850)]
+contextos.txt.gz cadenas 403 no finas 0 min bits de h antes de un bloque (14, 10)
+contextos_inicio_real.txt.gz cadenas 486 no finas 0 min bits de h antes de un bloque (15, 10)
+fotos_adversario_1.txt cadenas 7 no finas 0 min bits de h antes de un bloque (55, 1)
+fotos_adversario_2.txt cadenas 5 no finas 0 min bits de h antes de un bloque (55, 1)
+fotos_adversario_3.txt cadenas 8 no finas 0 min bits de h antes de un bloque (55, 1)
+fotos_adversario_4.txt cadenas 6 no finas 0 min bits de h antes de un bloque (55, 1)

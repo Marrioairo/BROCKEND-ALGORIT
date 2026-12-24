@@ -10,7 +10,7 @@ T="$(mktemp -d)"; echo "directorio limpio: $T"
 git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" "holdouts/$M/py/transient" | tar -x -C "$T"
 mkdir -p "$T/up/holdouts/$M/py"; cp -r "$T/holdouts/$M/py/transient" "$T/up/holdouts/$M/py/"
 D="$T/holdouts/$M/lean"
-MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido MarHolgura Axiomas"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido MarHolgura MarFina MarFinaP2 Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
 
 echo "== 1. Los generadores reproducen los archivos byte a byte"
@@ -54,5 +54,12 @@ echo ok
 echo "== 8. Holgura por densidad: las pruebas en Python dan lo mismo que lo guardado"
 python3 -I "$AQUI/holgura/densidad.py" "$T/up" "$AQUI/contextos" > "$T/hd.txt" && cmp "$T/hd.txt" "$AQUI/holgura/densidad.txt"
 python3 -I "$AQUI/holgura/casc_fotos.py" "$T/up" "$AQUI/contextos/contextos.txt.gz" "$AQUI/contextos/contextos_inicio_real.txt.gz" "$AQUI"/holgura/fotos_adversario_*.txt > "$T/hf.txt" && cmp "$T/hf.txt" "$AQUI/holgura/casc_fotos.txt"
+python3 -I "$AQUI/holgura/fina.py" "$T/up" "$AQUI/contextos" "$AQUI"/holgura/fotos_adversario_*.txt > "$T/hn.txt" && cmp "$T/hn.txt" "$AQUI/holgura/fina.txt"
+python3 -I "$AQUI/holgura/phi_real.py" "$AQUI/contextos/contextos.txt.gz" "$AQUI/contextos/contextos_inicio_real.txt.gz" > "$T/hp.txt" && cmp "$T/hp.txt" "$AQUI/holgura/phi_real.txt"
+python3 -I "$AQUI/holgura/carrera.py" "$AQUI/contextos/contextos.txt.gz" > "$T/hc.txt" && cmp "$T/hc.txt" "$AQUI/holgura/carrera.txt"
+echo ok
+echo "== 9. Controles de los programas de busqueda (contra un simulador aparte)"
+gcc -O2 -o "$T/elige" "$AQUI/holgura/elige.c" && python3 -I "$AQUI/holgura/prueba_alto.py" "$T/elige" > "$T/pa.txt" && cmp "$T/pa.txt" "$AQUI/holgura/prueba_alto.txt"
+gcc -O2 -o "$T/altod" "$AQUI/holgura/alto_dirigido.c" && python3 -I "$AQUI/holgura/prueba_detector.py" "$T/altod" > "$T/pd.txt" && cmp "$T/pd.txt" "$AQUI/holgura/prueba_detector.txt"
 echo ok
 echo "TODO OK"

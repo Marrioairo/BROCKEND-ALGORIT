@@ -51,3 +51,50 @@ los bloques, según la semilla), con M/2 variantes al azar y M/2 mutaciones de l
 El adversario 1 lleva `ex` a negativo. `ex` es solo una condición suficiente; lo que importa es si `casc` da resultado.
 Se guarda cada foto elegida (`FOTOS=archivo`) y se pasa `casc` de ellos a su cadena (`casc_fotos.py`).
 Prueba previa: en las fotos reales (`contextos.txt.gz`), `casc` nunca falla.
+
+# Holgura fina: especificación (escrita antes de calcular)
+
+`h` (llamadas, no bits), desde el extremo lejano: `h = 2^k − 1`; dígito `h → 2h + 1`; bloque `h → (h − 2) div 3`, y se
+exige `h ≥ 2` antes de cada bloque. `fina k rs`: k ≥ 1 y esa exigencia.
+**Afirmación:** si `fina`, `casc` da resultado con capacidad ≥ h (respuesta D o absorbida) o ≥ 6h + 5 (F o C).
+**Refutación:** una sola cadena fina que no lo cumpla. **Pruebas previas:** (1) `denso` implica `fina`; (2) control
+negativo: con el bloque `h → (h + 3) div 3` debe haber contraejemplos.
+
+# La carrera: especificación (escrita antes de medir)
+
+`modoB` (parte 3) pide que la cadena izquierda admita 3^(n+1) llamadas, con n = fichas del contador derecho que cruza el
+barrido. Se mide en cada desbordamiento real, desde el hub: φ (bits de holgura izquierda) y
+- n_total: fichas del contador derecho (0, 1, 2, x) tras la palabra de motor, hasta el final o hasta un desfase;
+- n_cero: longitud del prefijo (0 | x)*, que es lo que cruza el barrido.
+**Si** φ > 1,585·(n_total + 1) siempre: el invariante puede cerrar por longitudes. **Si no**, pero n_cero es pequeño: la
+seguridad depende de los dígitos del contador, y ninguna cota de longitudes basta.
+Prueba previa: el lector de fichas, en casos escritos a mano.
+
+# Ventanas impares: especificación (escrita antes de correr)
+
+El alto exige `casc = (0, D)` en un P2 largo. Arranques: cadena Q0 (k de 2 a 8, hasta 3 filas) y contador derecho
+ALINEADO con prefijo (0|x)^J, J de 0 a 14, y cola al azar. En cada P2 largo de dígito bajo 1 se guarda la cinta izquierda
+y se calcula con `casc` (de ellos) cuántas llamadas m le quedan y con qué respuesta.
+**Si** m toma valores en todos los tamaños hasta cerca de 0, no hay obstáculo y habrá altos buscando más. **Si** hay un
+hueco (m siempre lejos de 0, o congruencias), hay un invariante escondido. Previa: al menos un alto desde el
+alto conocido `10 (1010)^k 1 [D] 010 1110`, y `m` comparado con la simulación.
+
+# Los desfases nacen casi llenos: especificación (escrita antes de correr)
+
+**Hipótesis.** Si al desbordar el contador derecho está alineado (n fichas), todos los P2 largos ocurren en un tiempo
+pequeño tras el desbordamiento, comparado con la capacidad 2^φ ≈ 3^n: crecimiento de base claramente menor que 3 en n.
+**Medida.** `nacen.c`: k = 34 dígitos 1 (no hay segundo desbordamiento), hasta 5 filas al azar, contador alineado de n
+fichas con sesgo a prefijos 0|x. Por cada n: el mayor tiempo del último P2 largo tras el desbordamiento, y los arranques
+que acaban el tiempo con un desfase todavía sin resolver (`pend`).
+**Refutación.** `pend` > 0 con un tope de pasos holgado, o tiempo máximo que crece como 3^n.
+**Previa.** El caso trazado a mano: `10 (1010)^9 1 | 010 x0x0x0x1 2102 1` da el P2 en el paso 157 tras el desbordamiento.
+
+**Resultado: refutada.** Con prefijo 0^J el desfase nace a profundidad J y el P2 tarda del orden de 3^J.
+
+# Altos dirigidos: especificación (escrita antes de correr)
+
+Cadena bien formada pequeña (k de K1 a K2, hasta 4 filas, `fina` se comprueba después) y contador ALINEADO cuyo prefijo
+de ceros es tan largo como la capacidad de la cadena (3^J ≳ 2^φ), para que el desfase siga vivo en el desbordamiento
+siguiente. Se cuentan P2 impares, y altos. **Un alto** con cadena fina demuestra que ningún invariante hecho solo de
+«cadena fina + contador alineado» sirve. Previa: `alto_dirigido -t` sobre el alto conocido; cada alto hallado se repite
+con un simulador en Python aparte.

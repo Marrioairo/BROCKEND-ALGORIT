@@ -1,0 +1,4 @@
+contextos.txt.gz: 402 pares; phi baja en 0; peor 0.00 (de 14 al siguiente); subida media 1.94
+  bajadas mayores: []
+contextos_inicio_real.txt.gz: 479 pares; phi baja en 98; peor -22.66 (de 415 al siguiente); subida media 1.97
+  bajadas mayores: [(415, -22.66, (823, 15), (794, 11)), (362, -21.66, (718, 15), (690, 11)), (471, -19.66, (939, 19), (913, 15)), (211, -18.66, (417, 12), (392, 8)), (106, -16.42, (202, 6), (184, 5)), (82, -16.25, (161, 9), (140, 6))]

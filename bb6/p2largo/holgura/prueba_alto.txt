@@ -1,0 +1,1 @@
+(simulador aparte, elige): {(False, False): 232, (True, True): 18}

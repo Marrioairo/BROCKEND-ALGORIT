@@ -1,0 +1,26 @@
+i, phi/1.585, n alineado, prefijo 0|x, resto
+   9     9.5     9   2  1 (1 celdas)
+  29    28.4    31   1  1 (1 celdas)
+  49    49.8    57   1  1 (1 celdas)
+  69    77.2    76   0  1 (1 celdas)
+  89   100.8   102   2  1 (1 celdas)
+ 109   127.6   127   0  1 (1 celdas)
+ 129   151.9   151   3  1 (1 celdas)
+ 149   171.9   174   3  1 (1 celdas)
+ 169   201.2   209   1  1 (1 celdas)
+ 189   226.0   227   0  1 (1 celdas)
+ 209   249.3   255   3  1 (1 celdas)
+ 229   271.4   285   0  1 (1 celdas)
+ 249   296.0   298   0  1 (1 celdas)
+ 269   325.3   328   5  1 (1 celdas)
+ 289   350.8   350   2  1 (1 celdas)
+ 309   374.0   373   0  1 (1 celdas)
+ 329   395.3   394   0  1 (1 celdas)
+ 349   422.5   422   0  1 (1 celdas)
+ 369   447.8   452   1  1 (1 celdas)
+ 389   471.0   470   0  1 (1 celdas)
+ 409   497.6   498   4  1 (1 celdas)
+n+1 supera phi/1.585 en 337 de 403
+prefijo 0|x (longitud: veces): [(0, 181), (1, 115), (2, 42), (3, 30), (4, 18), (5, 10), (6, 2), (7, 2), (9, 2), (10, 1)]
+peor distancia phi/1.585 - (prefijo+1): 6.5 en 9
+contador con resto de mas de 2 celdas (desfase dentro): 0
