@@ -41,3 +41,6 @@ aparezcan `propext`, `Classical.choice` y `Quot.sound` (los del nucleo de Lean),
 #print axioms H122751.para_1110
 #print axioms H122751.barrido
 #print axioms H122751.alto_tras_ceros
+#print axioms H122751.casc_densa
+#print axioms H122751.ovf_densa
+#print axioms H122751.denso_de_largo

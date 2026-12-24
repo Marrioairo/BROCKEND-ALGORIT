@@ -1,0 +1,8 @@
+  0 phi=65.2 min_phi_j=54.4 k=56 t=3 d=70 | phi mediana=65.2 max=70.5 altos=0 ileg=0 de 400
+  1 phi=66.2 min_phi_j=55.4 k=57 t=3 d=71 | phi mediana=66.2 max=73.7 altos=0 ileg=0 de 400
+  2 phi=66.2 min_phi_j=56.4 k=58 t=3 d=71 | phi mediana=66.7 max=72.7 altos=0 ileg=0 de 400
+  3 phi=67.7 min_phi_j=57.4 k=59 t=4 d=74 | phi mediana=67.7 max=76.6 altos=0 ileg=0 de 400
+  4 phi=68.7 min_phi_j=58.4 k=60 t=4 d=75 | phi mediana=68.7 max=76.5 altos=0 ileg=0 de 400
+  5 phi=69.7 min_phi_j=59.4 k=61 t=4 d=76 | phi mediana=69.7 max=77.3 altos=0 ileg=0 de 400
+  6 phi=70.7 min_phi_j=60.4 k=62 t=4 d=77 | phi mediana=70.7 max=77.2 altos=0 ileg=0 de 400
+  7 phi=70.7 min_phi_j=61.4 k=63 t=4 d=77 | phi mediana=70.7 max=76.6 altos=0 ileg=0 de 400

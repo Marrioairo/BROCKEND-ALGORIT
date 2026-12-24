@@ -240,7 +240,7 @@ cadena.
 
 > **Corrección del 24 dic (octava parte).** En los contextos reales de la máquina (con bloques), la regla no se
 > cumple: con la lectura desde el hub, en 41 de 66 pares en que la predicción es prefijo; con el punto de lectura
-> del otro equipo, en 67 de 269. **No vale para la máquina real.** Solo describía nuestras cintas al azar, que pierden
+> del otro equipo, en 67 de 263. **No vale para la máquina real.** Solo describía nuestras cintas al azar, que pierden
 > los bloques.
 
 **Contexto (del otro equipo, README del 23 dic).** Entre un desbordamiento y el siguiente, la cadena se predice con
@@ -301,7 +301,7 @@ en la mayoría de los pares, pero no en todos. Falla siempre con la palabra 100,
 azar, y ahí el transitorio escribe bloques T. Se analiza en la fase 2 del plan.
 
 Datos: `P_lineas.txt.gz` (las líneas `P`) y `contextos.txt.gz` (la salida de `dumpP`), de la corrida desde la cinta
-en blanco, se amplía mientras corre; en este commit, 403 desbordamientos (hasta (3.195e+241) pasos).
+en blanco, se amplía mientras corre; en este commit, 403 desbordamientos (hasta 3,195·10^241 pasos).
 
 ## Séptima parte: de dónde salen los bloques (24 dic; fase 2, en curso; observado)
 
@@ -368,7 +368,7 @@ los que 8 no tienen inicio de motor:
 - de un desbordamiento al siguiente, t cambia entre −5 y +8: 176 veces 0, 147 veces ±1, 92 veces ±2;
 - medida desde el motor, la estructura sigue siendo rígida: las distancias de los bloques se desplazan juntas lo
   que añade el transitorio;
-- la regla de la quinta parte no se cumple (67 de 269 pares; en 216 la predicción no es prefijo).
+- la regla de la quinta parte no se cumple (de 479 pares, en 216 la predicción no es prefijo; de los 263 restantes, se cumple en 67).
 
 **El punto de lectura no es único (calculado; `contextos/puntos_de_lectura.py`).**
 - Desde la foto en la última visita al hub hasta que se mueve el extremo izquierdo, hay varios puntos que pasan el
@@ -377,11 +377,13 @@ los que 8 no tienen inicio de motor:
 - Desde cada uno se leyó la cadena Q0, se calculó su `casc` y se comprobó contra la máquina con el mismo código que
   su `run_mode`.
 - **En los 494 desbordamientos, `casc` coincide con la máquina desde todos los puntos**: todas esas lecturas son
-  válidas, con la misma k y distinta t.
+  válidas. Cambia t y a veces también k: en nuestros desbordamientos 10, 13 y 30 la racha superior difiere en 1 o 2
+  dígitos entre puntos (14/15, 17/18 y 43/44/45). *Antes decía «la misma k»; era incorrecto.*
 - Lo que cambia es el margen k − 4t − 2:
   - desde el hub, es negativo en 4 desbordamientos (nuestros 20, 22, 24 y 27; suyos 11, 13, 15 y 18; el peor, −9);
   - desde su punto, el mínimo es 3;
-  - desde el mejor punto de cada desbordamiento, el mínimo es 13.
+  - desde el mejor punto de cada desbordamiento, el mínimo es 13. Sin verificar: si cada uno de esos puntos sirve
+    como inicio de la llamada que desborda en una demostración (algunos están dentro del acarreo final).
 - Su punto es el primero que aparece después de donde se detuvo el salto del acelerador. Por eso su «k ≥ 4t + 2 en
   los 464 desbordamientos» depende de dónde se detuvieron los saltos. Desde el hub no se cumple en 4 de ellos.
 - Para una demostración por `ovf_long` hay que fijar el punto, probar que la llamada llega a él y tratar las filas
@@ -392,6 +394,62 @@ resultado de casc, coincide).
 
 Datos: `contextos/contextos_inicio_real.txt.gz`.
 
+## Novena parte: holgura por densidad (24 dic; fase 3)
+
+Cada paso se escribió antes de calcular, con sus pruebas previas (`holgura/ESPECIFICACION.md`).
+
+### Demostrado (`lean/MarHolgura.lean`; axiomas `propext`, `Classical.choice`, `Quot.sound`; sin `sorry`)
+Se construye sobre `Room.lean` y `Ovf.lean` del otro equipo. Su `casc_room` pide `k ≥ 4·t + 2`, porque cobra 4 bits
+por bloque y no cuenta lo que gana cada dígito. Aquí se define, desde el extremo lejano:
+
+- `ex k rs`: empieza en k; suma 1 por dígito, salvo el dígito que va justo delante de un bloque; resta 4 por bloque;
+- `denso k rs`: k ≥ 2 y `ex ≥ 6` justo antes de cada bloque (solo cuenta lo que hay detrás de él).
+
+Resultados:
+- **`casc_densa`**: si la cadena es densa, `casc` da resultado y la cadena re-tipada admite 2^ex − 1 llamadas.
+- **`ovf_densa`**: el desbordamiento de una cadena densa, como `ovf_long`, pero sin pedir que la racha superior sea larga.
+- **`denso_de_largo`**: la condición del otro equipo implica la densidad.
+
+La pieza nueva es `step_t0_gana`. Detrás de una respuesta D o absorbida, un dígito duplica la holgura, y su
+`step_t0_room` no lo usaba. Su README lo deja abierto (punto 2: «a prefix-density hypothesis may replace
+`k ≥ 4t + 2`»). Revisado su main en `a2d812c`: no hay cambios en esta máquina desde `2b97824`. Las ramas y los pull
+requests no se revisaron en esta pasada.
+
+### Calculado (`holgura/densidad.py`, salida `densidad.txt`)
+- 200.000 cadenas al azar: 57.235 densas, de ellas 33.515 cumplen también `k ≥ 4t + 2`. Hay 0 en que `casc` falle o
+  la capacidad sea menor que 2^ex − 1. Esto es una prueba de la implementación; el teorema es el de Lean.
+- Control negativo: cobrando 1 bit por bloque aparecen 1.206 contraejemplos, así que la prueba sí detecta fallos.
+- En la máquina real:
+  - desde el punto del otro equipo, sus 486 desbordamientos son densos; el margen mínimo pasa de 3 a 9;
+  - desde el hub, 402 de 403 son densos, y quedan 4 con `k − 4t − 2` negativo.
+
+### Calculado: un contador adverso (`holgura/elige.c`, `adversario.py`)
+**Pregunta.** ¿Basta la estructura de la cadena, con un contador derecho cualquiera, para que la holgura se conserve?
+
+**Método.** En cada desbordamiento se cambian los primeros 30 tokens del contador por otros al azar (300 o 400
+variantes). Se elige la peor variante y su acelerador lleva esa cinta al desbordamiento siguiente.
+
+**Pruebas previas.**
+- Sin cambios, cada paso da exactamente el contexto real siguiente (10 de 10, desbordamientos 41 a 46 y 101 a 105).
+- La detección de altos coincide con un simulador aparte en 250 cintas, 18 de ellas con alto.
+
+**Resultados.**
+- Si el adversario minimiza `ex`, añade 4 o 5 bloques por desbordamiento mientras k crece 1. La densidad se rompe en
+  2 o 3 desbordamientos (`adversario_ex_*.txt`).
+- Aun así, `casc` da resultado en todas las cadenas que deja: 26 de 26, casi todas absorbidas
+  (`casc_fotos.txt`, `fotos_adversario_*.txt`).
+- Si el adversario minimiza φ = (dígitos) − log2(3)·(bloques), φ crece en cada desbordamiento en las 8 corridas,
+  también cuando minimiza el mínimo de φ por bloque o d − c·t con c de 2 a 3,5 (`adversario_phi_*.txt`,
+  `adversario_casc_*.txt`).
+- No hubo ningún alto.
+- Sin explicar: en una corrida las 300 variantes salieron ilegibles en el sexto paso.
+
+**Qué deja.** Cobrar 4 bits por bloque es demasiado: con un contador adverso, ni `k ≥ 4t + 2` ni la densidad se
+conservan. Sin embargo, `casc` sigue dando resultado. Lo observado apunta a un coste real de unos log2(3) bits por
+bloque (un multiplicador divide las llamadas entre 3). El paso siguiente es un lema de holgura con ese coste, por
+niveles (como el «levels» del otro equipo), y comprobar si φ se conserva para cualquier contador. Si se conserva, no
+hace falta la regla del extremo del motor.
+
 ## Verificar desde cero
 ```
 LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
@@ -401,9 +459,10 @@ El script trabaja en un directorio temporal nuevo:
 - comprueba que los generadores reproducen `MarVentana.lean` y `MarNaceReglas.lean` byte a byte;
 - comprueba que no hay `sorry`, `admit`, `axiom`, `native_decide` ni similares;
 - compila todo sin caché;
-- exige que los 34 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
+- exige que los 37 resultados principales (`lean/Axiomas.lean`) usen solo `propext`, `Classical.choice` y `Quot.sound`;
 - repite los cálculos exhaustivos y los compara con los guardados;
-- repite el análisis de la regla del extremo del motor sobre los volcados guardados.
+- repite el análisis de la regla del extremo del motor sobre los volcados guardados;
+- repite las pruebas de la holgura por densidad y `casc` sobre las fotos guardadas.
 
 Resultado (24 dic 2026, clon limpio de esta rama, commit `24c22c4`): **todo OK**, con 34 resultados en Lean y la
 relectura reproducida, incluidas `desf2.py`, `desf3.py` y la regla del extremo del motor. Tarda unos 2 minutos. El verificador
@@ -420,7 +479,7 @@ falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Reproducir
 `gen_ventana.py cabecera.lean MarVentana.lean` genera el primer archivo. Se copian los `.lean` a la carpeta
-`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, MarBarrido, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
+`lean/` de la máquina y se compilan en el orden MarVentana, MarParidad, MarSuma, MarNaceReglas, MarNace, MarXs, MarCompone, MarSitio, MarDesfase, MarBarrido, MarHolgura, después de `Room.lean` y `Engine.lean` (o se usa `verificar.sh`, arriba). Los `.py` esperan los archivos de P2 que escribe
 `p2_formas.c` (`forma.py ARCHIVO`); `excursion.py` y `patron.py` leen `pl.txt`, la lista de cintas izquierdas con su cuenta.
 Las medidas de `relectura/medidas/` se compilan con `gcc -O2`. Sus argumentos:
 - `transiciones N PASOS SEMILLA`;

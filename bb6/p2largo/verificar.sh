@@ -8,8 +8,9 @@ UP="$1"; COMMIT=050be45; M=1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---
 LEAN=${LEAN:-lean}; LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"
 T="$(mktemp -d)"; echo "directorio limpio: $T"
 git -C "$UP" archive "$COMMIT" tools/lean "holdouts/$M/lean" "holdouts/$M/py/transient" | tar -x -C "$T"
+mkdir -p "$T/up/holdouts/$M/py"; cp -r "$T/holdouts/$M/py/transient" "$T/up/holdouts/$M/py/"
 D="$T/holdouts/$M/lean"
-MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido Axiomas"
+MIOS="MarVentana MarParidad MarSuma MarNaceReglas MarNace MarXs MarCompone MarSitio MarDesfase MarBarrido MarHolgura Axiomas"
 for f in $MIOS; do cp "$AQUI/lean/$f.lean" "$D/"; done
 
 echo "== 1. Los generadores reproducen los archivos byte a byte"
@@ -49,5 +50,9 @@ echo ok
 echo "== 7. Regla del extremo del motor (observada): el analisis de los volcados da lo mismo que lo guardado"
 (cd "$AQUI/relectura/motor" && python3 -I regla_motor.py "$T" volcados/*.txt.gz > "$T/m.txt")
 cmp "$T/m.txt" "$AQUI/relectura/motor/regla_motor.txt"
+echo ok
+echo "== 8. Holgura por densidad: las pruebas en Python dan lo mismo que lo guardado"
+python3 -I "$AQUI/holgura/densidad.py" "$T/up" "$AQUI/contextos" > "$T/hd.txt" && cmp "$T/hd.txt" "$AQUI/holgura/densidad.txt"
+python3 -I "$AQUI/holgura/casc_fotos.py" "$T/up" "$AQUI/contextos/contextos.txt.gz" "$AQUI/contextos/contextos_inicio_real.txt.gz" "$AQUI"/holgura/fotos_adversario_*.txt > "$T/hf.txt" && cmp "$T/hf.txt" "$AQUI/holgura/casc_fotos.txt"
 echo ok
 echo "TODO OK"

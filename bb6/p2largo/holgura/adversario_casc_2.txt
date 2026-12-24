@@ -1,0 +1,6 @@
+  0 obj=25 phi=66.0 min_phi_j=54.4 k=56 t=12 d=85 | phi mediana=65.7 max=72.7 altos=0 ileg=0 de 300
+  1 obj=-8 phi=66.5 min_phi_j=55.4 k=57 t=23 d=103 | phi mediana=66.6 max=72.8 altos=0 ileg=0 de 300
+  2 obj=-11 phi=73.8 min_phi_j=56.4 k=58 t=26 d=115 | phi mediana=71.7 max=79.0 altos=0 ileg=0 de 300
+  3 obj=-19 phi=79.5 min_phi_j=57.4 k=59 t=30 d=127 | phi mediana=79.0 max=82.4 altos=0 ileg=3 de 300
+  4 obj=-21 phi=85.3 min_phi_j=58.4 k=60 t=32 d=136 | phi mediana=84.6 max=88.9 altos=0 ileg=0 de 300
+  5 obj=-48 phi=87.0 min_phi_j=59.4 k=61 t=41 d=152 | phi mediana=87.3 max=95.8 altos=0 ileg=0 de 300

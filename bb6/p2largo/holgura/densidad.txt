@@ -1,0 +1,4 @@
+coste 4: densas 57235 (de ellas con 4t+2<=k: 33515), contraejemplos 0
+control negativo, coste 1: densas 13599, contraejemplos 1206
+su punto 486 desbordamientos: min k-4t-2 = 3 (nuestro 22, k=25, t=5); no densas 0; min margen nuevo (ex-2 tras un bloque) = 9 (nuestro 17)
+hub      403 desbordamientos: min k-4t-2 = -9 (nuestro 20, k=21, t=7); no densas 1; min margen nuevo (ex-2 tras un bloque) = 5 (nuestro 16)

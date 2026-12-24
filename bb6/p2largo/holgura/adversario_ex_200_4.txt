@@ -1,0 +1,9 @@
+  0 ex=297 min=241 k=245 t=25 d=418 | ex mediana=334 max=338 altos=0 ileg=0 de 300
+  1 ex=286 min=242 k=246 t=31 d=433 | ex mediana=309 max=309 altos=0 ileg=0 de 300
+  2 ex=284 min=243 k=247 t=33 d=442 | ex mediana=296 max=297 altos=0 ileg=0 de 300
+  3 ex=281 min=244 k=248 t=36 d=453 | ex mediana=296 max=298 altos=0 ileg=0 de 300
+  4 ex=258 min=245 k=249 t=45 d=473 | ex mediana=292 max=292 altos=0 ileg=0 de 300
+  5 ex=280 min=246 k=250 t=41 d=477 | ex mediana=303 max=303 altos=0 ileg=0 de 300
+  6 ex=260 min=247 k=251 t=49 d=498 | ex mediana=289 max=289 altos=0 ileg=0 de 300
+  7 ex=243 min=240 k=252 t=56 d=516 | ex mediana=270 max=270 altos=0 ileg=0 de 300
+Terminated

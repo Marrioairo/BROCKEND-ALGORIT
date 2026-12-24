@@ -1,0 +1,7 @@
+  0 ex=138 min=112 k=116 t=14 d=206 | ex mediana=155 max=163 altos=0 ileg=0 de 300
+  1 ex=118 min=113 k=117 t=21 d=220 | ex mediana=139 max=144 altos=0 ileg=0 de 300
+  2 ex=110 min=109 k=118 t=25 d=232 | ex mediana=129 max=129 altos=0 ileg=0 de 300
+  3 ex=95 min=92 k=119 t=32 d=249 | ex mediana=121 max=122 altos=0 ileg=0 de 300
+  4 ex=74 min=68 k=120 t=41 d=269 | ex mediana=106 max=106 altos=0 ileg=0 de 300
+  5 ex=70 min=68 k=121 t=45 d=285 | ex mediana=86 max=86 altos=0 ileg=0 de 300
+6 sin variantes altos 0 ilegibles 300
