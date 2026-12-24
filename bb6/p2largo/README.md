@@ -510,6 +510,40 @@ abierto es la conjunción de tres cosas:
 3. la cadena llena del todo (`casc = (0, D)`).
 `halts_needs_p2_no_fina` reduce el alto a esa conjunción. Nadie la ha descartado, ni nosotros ni el otro equipo.
 
+## Undécima parte: por qué se para aquí (24 dic; fase 4)
+
+**Hecho (Lean, décima parte).** Para cadenas bien formadas, el alto exige un P2 largo con la cadena llena del todo,
+dígito bajo 1 y respuesta D en la primera llamada.
+
+**Hecho (Lean, segunda parte).** Si el contador derecho está alineado al desbordar, la paridad es par y el dígito bajo
+es 0. El dígito bajo 1 exige que un desfase siga vivo de un desbordamiento al siguiente.
+
+**Calculado (décima parte, «la carrera»).** Un desfase a d fichas de profundidad tarda unas 3^d llamadas en
+resolverse. Para que coincida con la cadena llena hace falta 3^(d+1) ≳ 2^φ. En la máquina real d ≤ 10 desde el hub
+(`carrera.txt`), con un margen mínimo de 6,5 fichas en el desbordamiento 9, y φ crece unos 2 bits por
+desbordamiento.
+
+**Del otro equipo (su README, «What this changes in the open lemma», commit `050be45` y siguientes).** Llegan al
+mismo punto: «3 × 3^d is less than the calls the reset chain can take. This has to hold for every overflow… it
+rests on d being small there» (d ≤ 17 en su registro).
+
+**Inferencia, no verificada.** d depende de los dígitos bajos del contador derecho en el momento del desbordamiento.
+En el primer régimen ese contador es n en base 3 biyectiva, con 3n ≈ 2^k (su README, «The right side is n in
+bijective base 3»). Acotar d es entonces una pregunta sobre los dígitos en base 3 de números cercanos a 2^k/3, el
+tipo de problema de la conjetura ternaria de Erdős (problema 406, ver la página «Cryptids» de la wiki de bbchallenge).
+- La máquina no está en esa página.
+- Fuera del primer régimen las palabras cambian y no hay forma cerrada (lo dice el otro equipo). No sabemos si
+  la pregunta sigue siendo de ese tipo o si la estructura del transitorio la vuelve más fácil.
+
+**Dos enfoques, la misma razón.**
+- La regla del extremo del motor (fases 1 y 2) falló porque los bloques que escribe el transitorio dependen de 12 a
+  16 fichas del contador derecho.
+- El invariante global (fases 3 y 4) se para porque el tiempo hasta el P2 depende del prefijo de ceros de ese mismo
+  contador.
+
+Las dos fallan porque los dígitos del contador derecho en cada desbordamiento no están controlados por nada que
+hayamos demostrado. Según las reglas del traspaso, aquí se para y se consulta a MAR.
+
 ## Verificar desde cero
 ```
 LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
