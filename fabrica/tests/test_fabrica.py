@@ -380,6 +380,29 @@ class Revision(Base):
         self.assertIn("EN ROJO", aviso)
         self.assertIn("SIN REVISIÓN", aviso)
 
+    def test_deja_registro_de_lo_que_detecta(self):
+        self.escribir("auth.py", "2")
+        self.hook("puerta")
+        self.hook("puerta", stop_hook_active=True)
+        self.revisar()
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir(".fabrica/config.json", json.dumps({**config, "verificar": {"p": "false"}, "max_intentos": 1}))
+        self.hook("puerta")
+        self.hook("puerta", stop_hook_active=True)
+        eventos = [json.loads(l)["evento"] for l in (self.repo / ".git/fabrica/registro.jsonl").read_text().splitlines()]
+        self.assertEqual(eventos, ["revision exigida", "termina sin revision", "revision hecha",
+                                   "pruebas en rojo", "termina en rojo"])
+        herramienta = SCRIPT.parent.parent / "herramientas/registro.py"
+        salida = subprocess.run([sys.executable, str(herramienta), str(self.repo)], capture_output=True, text=True)
+        self.assertEqual((salida.returncode, salida.stderr), (0, ""))
+        self.assertRegex(salida.stdout, r"\| \d{4}-\d\d-\d\d \| 1 \| 1 \| 1 \| 1 \| 1 \|")
+
+    def test_registro_vacio_no_es_error(self):
+        herramienta = SCRIPT.parent.parent / "herramientas/registro.py"
+        salida = subprocess.run([sys.executable, str(herramienta), str(self.repo)], capture_output=True, text=True)
+        self.assertEqual(salida.returncode, 0)
+        self.assertIn("Sin registro", salida.stdout)
+
     def test_activar_la_fabrica_a_mitad_no_exige_revisar_lo_anterior(self):
         import shutil
         shutil.rmtree(self.repo / ".git/fabrica")

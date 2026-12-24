@@ -29,4 +29,12 @@ Aplica antes `fabrica:calidad` al código. Después:
 2. Si el cliente está parado, propón volver a la versión anterior antes de investigar.
 3. Reprodúcelo con datos sintéticos y conviértelo en una prueba que falle (`fabrica:tdd`). Si no puedes reproducirlo, dilo; no entregues un arreglo a ciegas.
 4. Corrige la causa, busca el mismo fallo en sitios parecidos y entrega una versión nueva por el camino de arriba.
-5. Anota en el repositorio privado del cliente qué falló y qué control debió verlo. Si puede repetirse en otros proyectos, `fabrica:leccion`, sin datos del cliente.
+5. Anota en `docs/registro.md` qué falló y qué control debió verlo. Si puede repetirse en otros proyectos, `fabrica:leccion`, sin datos del cliente.
+
+## Registro del encargo
+Al entregar y tras cada aviso, actualiza `docs/registro.md` en el repositorio privado del cliente. Es lo que dice si trabajamos mejor, así que solo lleva cifras medidas; lo que no se midió se deja como «no medido».
+
+| Versión | Fecha | Tiempo | Coste | Fallos vistos antes de entregar | Fallos que vio el cliente |
+|---|---|---|---|---|---|
+
+`python3 "${CLAUDE_PLUGIN_ROOT}/herramientas/registro.py" <ruta>` resume lo que frenaron los controles automáticos en esa copia. El coste lo muestra `/cost`; con un plan de suscripción es una estimación, no la factura.

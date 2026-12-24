@@ -128,6 +128,13 @@ def archivo_estado(raiz, sesion):
     return carpeta / (re.sub(r"[^\w-]", "_", sesion or "sin-sesion") + ".json")
 
 
+def anotar(raiz, evento):
+    """Registro local de lo que detectan los controles; lo resume herramientas/registro.py."""
+    ruta = archivo_estado(raiz, "registro").with_suffix(".jsonl")
+    with open(ruta, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"dia": time.strftime("%Y-%m-%d"), "evento": evento}) + "\n")
+
+
 def leer_json(ruta):
     try:
         datos = json.loads(ruta.read_text(encoding="utf-8"))
@@ -395,6 +402,7 @@ def revision(entrada):
         version = en_curso.pop(entrada.get("agent_id"), None)
         if version and (entrada.get("last_assistant_message") or "").strip():
             aceptar_revision(ruta, datos, version)
+            anotar(raiz, "revision hecha")
     ruta.write_text(json.dumps(datos))
     return None
 
@@ -419,14 +427,16 @@ def puerta(entrada):
     elif datos.get("avisado") == version or "EN ROJO" in aviso:
         texto = "Fábrica: hay código sensible SIN REVISIÓN independiente."
         resultado = {"systemMessage": f"{aviso} {texto}".strip()}
+        anotar(raiz, "termina sin revision")
     else:
         resultado = {"decision": "block", "reason": (
             f"Cambió código sensible y nadie independiente ha revisado esta versión. Lanza el agente "
             f"`{REVISOR}` con los criterios de aceptación y cómo obtener el diff, sin tu razonamiento; "
             "confirma sus hallazgos y corrige los reales. Si corriges algo, hará falta revisar la "
-            "versión nueva. Si el trabajo está a medias o no puedes lanzarlo, dile al usuario "
+            "versión nueva: pásale solo lo que cambió desde la revisión anterior. Si el trabajo está a medias o no puedes lanzarlo, dile al usuario "
             "expresamente que este código queda sin revisar, y termina.")}
         datos["avisado"] = version
+        anotar(raiz, "revision exigida")
     datos["pendiente"] = version
     ruta.write_text(json.dumps(datos))
     return resultado
@@ -478,10 +488,12 @@ def verificaciones(entrada, raiz, config):
     if sin_avance or intento > config.get("max_intentos", MAX_INTENTOS):
         nuevo["avisado"] = antes
         ruta.write_text(json.dumps(nuevo))
+        anotar(raiz, "termina en rojo")
         nombres = ", ".join(f.split(":", 1)[0].removeprefix("### ") for f in fallos)
         return {"systemMessage": f"Fábrica: el trabajo termina EN ROJO. Fallan: {nombres}."}
 
     ruta.write_text(json.dumps(nuevo))
+    anotar(raiz, "pruebas en rojo")
     return {"decision": "block", "reason": (
         "La puerta de calidad falló. Corrige la causa raíz; no desactives, borres ni debilites "
         "pruebas o verificaciones para pasar. Si el fallo ya existía o necesitas una decisión "

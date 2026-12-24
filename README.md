@@ -29,7 +29,10 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta. También antes de publicar paquetes o versiones, de lanzar otro agente con `claude -p` y, si el repositorio está marcado como público, de cada `git push` | hook |
 | Modo revisión | En proyectos que programa otro equipo, bloquea editar, compilar y ejecutar pruebas | hook |
 | Revisión obligatoria | Si cambia código marcado como `sensible`, no deja terminar sin que el revisor independiente vea esa versión exacta. Si el agente insiste en terminar, avisa de que queda **sin revisión**, y subirlo pide tu permiso | hook |
+| Registro | Anota en `.git/fabrica/` lo que frenaron los controles; `herramientas/registro.py` lo resume | hook |
 | Pendientes | Muestra `.fabrica/pendientes.md` al abrir cada sesión | hook |
+
+[Lo medido hasta ahora](docs/medicion.md): ayuda cuando el trabajo se reparte en varias sesiones; en tareas acotadas da el mismo resultado y cuesta más.
 
 ## Instalar
 
