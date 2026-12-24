@@ -268,6 +268,36 @@ Son dos enfoques que se quedan cortos por la misma razón. Esta línea queda aqu
 Reproducir: `python3 -I relectura/motor/regla_motor.py RUTA/busy-beaver-explorer relectura/motor/volcados/*.txt.gz`
 (salida guardada en `regla_motor.txt`; los volcados salen de `dump.c`, `dump2.c` y `dump3.c`).
 
+## Sexta parte: contextos reales antes de cada desbordamiento (24 dic; calculado)
+
+**Para qué.** La regla del extremo del motor y el origen de los bloques necesitan la cinta completa (la cadena y el
+contador derecho) en el último inicio de motor antes de cada desbordamiento. El otro equipo no publica ese registro:
+sus cadenas (`events_5.4e279.txt`) se leen en la cabeza del acarreo final, y las últimas filas están a medio acarrear.
+
+**Cómo (`contextos/`).**
+- Se corre su acelerador (`py/blockjump`, commit `2b97824` de su main, solo lectura, copiado a un directorio
+  aparte) con un cambio pequeño, `run_pre.patch`. Antes de aplicar cada salto, se repite el mismo salto con 200
+  llamadas al hub menos y se imprime esa cinta (línea `P`).
+- Ese salto es el mismo cálculo exacto con un objetivo menor; el salto original no cambia.
+- `dumpP.c` simula desde cada línea `P` hasta que se mueve el extremo izquierdo (el desbordamiento). Toma como motor
+  la celda con más visitas en estado C, guarda la cinta en la última visita en C a esa celda con un 1 a su izquierda e
+  imprime `0 i pre right`, en el mismo formato que `relectura/motor/dump.c`.
+
+**Comprobado.**
+- Las 12 líneas `P` anteriores a 10^10 pasos son idénticas, en cinta, cabeza, estado y número de E1, a la simulación
+  directa con su `c/tapeat.c`.
+- En los 83 desbordamientos que coinciden con su registro (nuestro índice es el suyo + 9), la racha superior es igual
+  y su cadena coincide con la nuestra salvo en las últimas 0 a 4 palabras junto al motor (12 iguales, 46 difieren en
+  1, 20 en 2, 5 en 3 o 4). Nunca es más larga que la nuestra. Es lo esperable: su lectura está a medio acarreo y la
+  nuestra no.
+
+**Primer uso (observado).** Con estos contextos, la regla de la quinta parte se cumple con palabras de motor 010 y 000
+en la mayoría de los pares, pero no en todos. Falla siempre con la palabra 100, que no salió en nuestras cintas al
+azar, y ahí el transitorio escribe bloques T. Se analiza en la fase 2 del plan.
+
+Datos: `P_lineas.txt.gz` (las líneas `P`) y `contextos.txt.gz` (la salida de `dumpP`), de la corrida desde la cinta
+en blanco hasta 5,8·10^74 pasos (122 desbordamientos).
+
 ## Verificar desde cero
 ```
 LEAN=/ruta/a/lean-4.34.0/bin/lean bb6/p2largo/verificar.sh /ruta/a/busy-beaver-explorer
