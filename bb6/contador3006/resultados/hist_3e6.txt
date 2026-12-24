@@ -1,0 +1,39 @@
+evento 1 registro 2 nodos 8 z 4
+evento 4 registro 6 nodos 8 z 2
+evento 16 registro 29 nodos 8 z 12
+evento 64 registro 351 nodos 14 z 317
+evento 256 registro 1687 nodos 107 z 520
+evento 1024 registro 6786 nodos 797 z 463
+evento 4096 registro 25834 nodos 2119 z 1465
+CONGELA 1 en registro 27080
+CONGELA 1 en registro 84018
+evento 16384 registro 321743 nodos 2856 z 31174
+evento 65536 registro 964237 nodos 39509 z 56902
+evento 262144 registro 1997591 nodos 235816 z 16698
+evento 1048576 registro 16069207 nodos 937041 z 710542
+log2reg z=1 nace congela1 fusion101 fusion010 borde1 fus0000 110 S000 pasos
+ 0 0 0 0 0 0 0 0 0 0 1
+ 1 0 0 0 1 0 0 0 0 0 2
+ 2 0 1 0 0 0 0 0 0 0 3
+ 4 0 0 0 0 0 1 0 0 1 12
+ 5 0 2 0 1 0 0 0 0 0 12
+ 6 0 1 0 0 0 0 0 0 0 20
+ 7 0 1 0 1 0 0 0 0 0 6
+ 8 0 0 0 4 0 0 0 0 0 126
+ 9 0 3 0 3 0 0 0 0 0 40
+10 0 2 0 1 0 0 0 0 0 26
+11 0 1 0 2 0 0 0 0 0 14
+12 2 1 0 1 1 0 0 0 0 2041
+13 0 2 0 6 0 0 0 0 0 1152
+14 2 8 1 118 1 0 0 0 2 822
+15 0 5 0 13 1 0 0 0 1 85
+16 2 5 1 1835 3 0 0 0 2 8752
+17 0 5 0 2 1 0 0 0 1 41
+18 0 5 0 1521 1 0 0 0 0 6109
+19 2 5 0 3 2 0 0 0 1 114156
+20 2 14 0 18 4 0 0 0 3 133488
+21 0 6 0 2 1 0 0 0 1 51
+22 0 5 0 9223 1 0 0 0 1 36925
+23 1 3 0 2 2 0 0 0 1 1437592
+24 1 12 0 24 3 0 0 0 3 1243531
+FIN eventos 3000000 registro 31390880 bloques 2888114 congela1 2
