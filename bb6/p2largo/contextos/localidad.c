@@ -15,7 +15,7 @@ static long run(long n,int*left,int count){for(long i=0;i<n;i++){int b=t[H],x=Q|
 static void estructura(int left,char*out,int e){uint8_t*t=snap;
   int y=left;while(!t[y])y++;int k=0;y+=2;while(y<=e-2){if(t[y]&&!t[y+1]&&t[y+2]&&!t[y+3]&&y+3<=e-2){out[k++]='d';y+=4;}
    else if(t[y]&&!t[y+1]&&!t[y+2]&&!t[y+3]&&y+3<=e-2){out[k++]='d';y+=4;}else if(t[y]&&t[y+1]&&!t[y+2]&&y+2<=e-2){out[k++]='T';y+=3;}else{out[k++]='?';break;}}
-  sprintf(out+k," e=%d",e);}
+  out[k]=0;}
 static void medir(uint8_t*base,int h0,int q0,int left,long W,char*out){
   int lf=left;memcpy(t,base,L);H=h0;Q=q0;memset(vc,0,sizeof vc);SNAPE=-1;if(run(W/2,&lf,0)<0){strcpy(out,"ALTO");return;}run(W/2,&lf,1);
   int e=0;long bv=-1;for(int y=0;y<L;y++)if(vc[y]>bv){bv=vc[y];e=y;}
