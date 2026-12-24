@@ -355,7 +355,7 @@ contextos daban 6 bloques allí, y un margen mínimo de −9.
 - Su criterio (`find_start`) toma ese inicio, y su `casc` coincide celda a celda con la máquina desde ahí.
 - Las celdas de la caminata no son filas de la cadena en el desbordamiento, y nosotros las contábamos como filas,
   bloques incluidos.
-- **Su margen es correcto. El nuestro estaba mal.**
+- **Su margen es correcto para su punto de lectura. El nuestro estaba mal, y además no era la única lectura (abajo).**
 
 **Rehecho con su criterio (`contextos/contexto_suyo.py`, que usa su `find_start`).** Son 486 desbordamientos, de
 los que 8 no tienen inicio de motor:
@@ -365,6 +365,26 @@ los que 8 no tienen inicio de motor:
 - medida desde el motor, la estructura sigue siendo rígida: las distancias de los bloques se desplazan juntas lo
   que añade el transitorio;
 - la regla de la quinta parte no se cumple (67 de 269 pares; en 216 la predicción no es prefijo).
+
+**El punto de lectura no es único (calculado; `contextos/puntos_de_lectura.py`).**
+- Desde la foto en la última visita al hub hasta que se mueve el extremo izquierdo, hay varios puntos que pasan el
+  criterio de `find_start` (en C, palabra de motor, izquierda bien formada, derecha legible). Se tomaron hasta 16
+  por desbordamiento.
+- Desde cada uno se leyó la cadena Q0, se calculó su `casc` y se comprobó contra la máquina con el mismo código que
+  su `run_mode`.
+- **En los 494 desbordamientos, `casc` coincide con la máquina desde todos los puntos**: todas esas lecturas son
+  válidas, con la misma k y distinta t.
+- Lo que cambia es el margen k − 4t − 2:
+  - desde el hub, es negativo en 4 desbordamientos (nuestros 20, 22, 24 y 27; suyos 11, 13, 15 y 18; el peor, −9);
+  - desde su punto, el mínimo es 3;
+  - desde el mejor punto de cada desbordamiento, el mínimo es 13.
+- Su punto es el primero que aparece después de donde se detuvo el salto del acelerador. Por eso su «k ≥ 4t + 2 en
+  los 464 desbordamientos» depende de dónde se detuvieron los saltos. Desde el hub no se cumple en 4 de ellos.
+- Para una demostración por `ovf_long` hay que fijar el punto, probar que la llamada llega a él y tratar las filas
+  entre el hub y ese punto. Ahí están los bloques que el transitorio escribió hace poco.
+
+Datos: `contextos/puntos_de_lectura.txt.gz`: por desbordamiento, (paso, celda respecto al hub, k, t, margen,
+resultado de casc, coincide).
 
 Datos: `contextos/contextos_inicio_real.txt.gz`. **Pendiente:** repetir la prueba de localidad de la séptima parte
 con este inicio.
