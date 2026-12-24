@@ -9,6 +9,8 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | Pieza | Qué hace | Tipo |
 |---|---|---|
 | `protocolos/nucleo.md` | Ocho reglas que se inyectan al empezar cada sesión | instrucción |
+| `protocolos/acuerdo.md` | Acuerdo de trabajo: plan completo sin preguntar paso a paso, qué se pregunta siempre, hechos separados de inferencias, un solo servidor, pendientes y entregables | instrucción |
+| `/fabrica:encargo` | Convierte lo que pide un cliente en un encargo con alcance, criterios, datos, riesgo y precio por decidir | instrucción |
 | `/fabrica:ciclo` | Diseñar → criticar → construir → control de calidad → aprender. Une todo lo demás | instrucción |
 | `/fabrica:elefante` | Guarda objetivo, decisiones y estado en `.fabrica/trabajo/<rama>.md` | instrucción |
 | Memoria | Reinyecta ese archivo y las lecciones al iniciar, retomar y tras compactar | hook |
@@ -17,13 +19,21 @@ rompiendo los algoritmos clásicos mediante computación cuántica
 | `/fabrica:codigo-limpio` | Criterios de clean code | instrucción |
 | `/fabrica:calidad` | Control de calidad con evidencia antes de entregar | instrucción |
 | `fabrica:revisor` | Subagente que intenta refutar el código sin conocer el razonamiento del autor | instrucción |
+| `/fabrica:entrega` | Paquete, instalador, manual y vuelta atrás, y qué hacer cuando un cliente avisa de un fallo | instrucción |
 | `/fabrica:leccion` | Guarda lo aprendido en `.fabrica/lecciones.md` | instrucción |
 | `/fabrica:mcp-y-plugins` | Guía para MCP, skills, plugins y conectores | instrucción |
 | `/fabrica:finanzas-cobol-rust` | Guía para dinero, COBOL y migraciones a Rust | instrucción |
 | `/fabrica:agentes-ligeros` | Guía para agentes en Go o Rust sobre bases de datos y bitácoras | instrucción |
 | `/fabrica:ia-ciberseguridad` | Guía para mejorar IA de ciberseguridad y trabajar en consola sin interrupciones | instrucción |
 | Puerta de calidad | Si el código cambió, ejecuta las verificaciones antes de dejar terminar al agente y le devuelve los fallos. Avisa una vez por sesión si cambió código y ninguna prueba | hook |
-| Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta | hook |
+| Guardia | Pide confirmación ante push forzado, `reset --hard`, `--no-verify`, `git clean` y cambios a la configuración de la puerta. También antes de publicar paquetes o versiones, de lanzar otro agente con `claude -p` y, si el repositorio está marcado como público, de cada `git push` | hook |
+| Modo revisión | En proyectos que programa otro equipo, bloquea editar, compilar y ejecutar pruebas. Desde la terminal reconoce las órdenes habituales, no todas | hook |
+| Revisión obligatoria | Si cambia código marcado como `sensible`, no deja terminar sin que el revisor independiente vea esa versión exacta. Si el agente insiste en terminar, avisa de que queda **sin revisión**, y subirlo pide tu permiso | hook |
+| Registro | Anota en `.git/fabrica/` lo que frenaron los controles; `herramientas/registro.py` lo resume | hook |
+| `plantillas/AGENTS.md` | Las mismas reglas para equipos que programan con otro agente, como Antigravity, que lee ese archivo según su documentación. Sin probar allí todavía | instrucción |
+| Pendientes | Muestra `.fabrica/pendientes.md` al abrir cada sesión | hook |
+
+[Lo medido hasta ahora](docs/medicion.md): ayuda cuando el trabajo se reparte en varias sesiones; en tareas acotadas da el mismo resultado y cuesta más.
 
 ## Instalar
 
@@ -41,7 +51,7 @@ Con Claude Code, `/fabrica:iniciar ../cliente-x`, que además revisa y ajusta el
 python3 fabrica/herramientas/preparar.py ../cliente-x --autonomo
 ```
 
-Detecta Rust, Go, COBOL, Node y Python, crea `.fabrica/config.json` y añade a `.claude/settings.json` el plugin y los permisos para compilar y probar sin preguntar. `--autonomo` acepta también las ediciones de archivos. Todo ello se activa cuando abres Claude Code en esa carpeta y aceptas que es de confianza. No sobrescribe configuración existente.
+Detecta Rust, Go, COBOL, Node y Python, crea `.fabrica/config.json` y añade a `.claude/settings.json` el plugin y los permisos para compilar y probar sin preguntar. `--autonomo` acepta también las ediciones de archivos, `--publico` marca el repositorio como público y `--revision` lo deja en modo solo lectura para proyectos de otro equipo. Todo ello se activa cuando abres Claude Code en esa carpeta y aceptas que es de confianza. No sobrescribe configuración existente.
 
 **Este repositorio es público:** aquí va el método, nunca código ni datos de clientes.
 
@@ -69,6 +79,8 @@ Sube `version` en `fabrica/.claude-plugin/plugin.json` con cada cambio que quier
 python3 -m unittest discover -s fabrica/tests
 claude plugin validate fabrica
 ```
+
+El CI prueba en Linux. Las pruebas de macOS se lanzan a mano, porque GitHub tarda en asignar esas máquinas: pestaña **Actions → macOS → Run workflow**. Hazlo si cambias los hooks o `preparar.py`.
 
 ## Límites
 

@@ -1,3 +1,4 @@
+import fnmatch
 import json
 import subprocess
 import sys
@@ -26,6 +27,16 @@ class Preparar(unittest.TestCase):
     def leer(self, ruta):
         return json.loads((self.raiz / ruta).read_text(encoding="utf-8"))
 
+    def test_en_una_subcarpeta_del_repositorio_para_sin_cambiar_nada(self):
+        subprocess.run(["git", "init", "-q", str(self.raiz)], check=True)
+        self.escribir("back/go.mod")
+        r = subprocess.run([sys.executable, str(SCRIPT), str(self.raiz / "back"), "--publico"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("raíz", r.stderr)
+        self.assertFalse((self.raiz / "back/.fabrica").exists())
+        self.assertEqual(self.correr("--perfil", "go").returncode, 0)
+
     def test_detecta_proyecto_mixto(self):
         self.escribir("Cargo.toml")
         self.escribir("legado/SALDO.CBL")
@@ -51,6 +62,29 @@ class Preparar(unittest.TestCase):
         self.assertEqual((primero["model"], primero["permissions"]["defaultMode"]), ("x", "plan"))
         self.assertFalse(primero["enabledPlugins"]["fabrica@brockend"])
         self.assertIn("Read", primero["permissions"]["allow"])
+
+    def test_proyecto_de_equipo_solo_se_revisa(self):
+        self.escribir("go.mod")
+        self.assertEqual(self.correr("--revision", "--publico").returncode, 0)
+        config = self.leer(".fabrica/config.json")
+        self.assertEqual((config["modo"], config["publico"]), ("revision", True))
+        self.assertEqual(self.leer(".claude/settings.json")["permissions"]["allow"], [])
+
+    def test_revision_no_necesita_reconocer_la_tecnologia(self):
+        self.assertEqual(self.correr("--revision").returncode, 0)
+
+    def test_avisa_si_no_puede_aplicar_el_modo(self):
+        self.escribir("go.mod")
+        self.escribir(".fabrica/config.json", "{}")
+        self.assertIn("añade", self.correr("--revision").stdout)
+        self.assertEqual(self.leer(".fabrica/config.json"), {})
+
+    def test_propone_que_codigo_es_sensible(self):
+        self.escribir("go.mod")
+        self.correr()
+        sensible = self.leer(".fabrica/config.json")["sensible"]
+        self.assertTrue(any(fnmatch.fnmatch("internal/auth/clave.go", p) for p in sensible))
+        self.assertFalse(any(fnmatch.fnmatch("internal/suma.go", p) for p in sensible))
 
     def test_node_solo_usa_scripts_reales(self):
         self.escribir("package.json", json.dumps({"scripts": {

@@ -1,5 +1,5 @@
 {
-  "description": "Inyecta el protocolo al iniciar, pide confirmación en acciones peligrosas y ejecuta las verificaciones del proyecto antes de dejar terminar al agente.",
+  "description": "Inyecta el protocolo al iniciar, pide confirmación en acciones peligrosas, públicas o con coste, y ejecuta las verificaciones del proyecto y exige revisión independiente del código sensible antes de dejar terminar al agente.",
   "hooks": {
     "SessionStart": [
       {
@@ -10,9 +10,25 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write",
+        "matcher": "Bash|Edit|Write|NotebookEdit",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" guardia", "timeout": 10 }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^fabrica:revisor$",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" revision", "timeout": 30 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^fabrica:revisor$",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/fabrica.py\" revision", "timeout": 30 }
         ]
       }
     ],

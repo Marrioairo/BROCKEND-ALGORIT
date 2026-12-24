@@ -19,6 +19,7 @@ En un bug, la primera prueba lo reproduce: sin rojo previo no hay prueba de que 
 - El nombre dice la situación y el resultado esperado.
 - Son deterministas: controla reloj, azar, red y orden.
 - Simula solo lo externo (red, tiempo, servicios de terceros). Si simulas tu propia lógica, pruebas la simulación.
+- Si el código interpreta lo que produce otro programa, los ejemplos salen de ese programa en ejecución, con las configuraciones que tendrá el cliente. Los inventados repiten tus propias suposiciones: un servidor SSH que solo admite claves, en su configuración normal, no registra los rechazos como «Failed».
 - El valor esperado se escribe a mano o sale de los requisitos; no se copia de la salida del programa.
 
 ## Cuándo no

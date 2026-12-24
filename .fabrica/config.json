@@ -1,4 +1,5 @@
 {
+  "publico": true,
   "verificar": {
     "pruebas": "python3 -m unittest discover -s fabrica/tests"
   },
@@ -6,5 +7,6 @@
     "codigo": ["fabrica/hooks/*.py", "fabrica/herramientas/*.py"],
     "pruebas": ["fabrica/tests/*"]
   },
+  "sensible": ["fabrica/hooks/*.py"],
   "tiempo_max": 120
 }

@@ -12,7 +12,7 @@ La especificación de MCP y los formatos de plugin cambian a menudo: consulta la
 ## Herramientas MCP
 - Pocas, orientadas a tareas, no un espejo de cada endpoint. El modelo elige por el nombre y la descripción: di qué hace, cuándo usarla y cuándo no.
 - Esquemas de entrada estrictos y validados en el servidor. Los errores se devuelven como resultado de error, con lo que el modelo puede corregir y sin trazas internas ni secretos.
-- Limita y pagina la salida; di cuándo se recortó.
+- Limita y pagina la salida; di cuándo se recortó y qué no se pudo leer. El modelo toma un resultado vacío por un hecho.
 - Separa leer de escribir, en herramientas distintas y marcadas como tales. Lo destructivo exige confirmación.
 - En stdio, stdout es solo para el protocolo; los registros van a stderr.
 
