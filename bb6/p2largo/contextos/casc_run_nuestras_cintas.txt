@@ -1,0 +1,5 @@
+     6  abs: casc result, m and tape match
+    52  brk D: casc result, m and tape match
+    58  k >= 4 * (number of 110) + 2
+     2  no engine start
+smallest k - (4 * (number of 110) + 2): 3 (overflow 13, k = 25, 5 multipliers)

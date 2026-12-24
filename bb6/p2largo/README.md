@@ -238,6 +238,11 @@ cadena.
 
 ## Quinta parte: el extremo del motor (24 dic; observado, no demostrado)
 
+> **Corrección del 24 dic (revisión de la octava parte).** Esta regla se midió tomando como inicio de motor la última
+> visita en C a la celda más visitada. En los contextos reales ese no es el inicio del desbordamiento: desde ahí la
+> cabeza camina a la izquierda hasta 123 celdas antes de que empiece la llamada Q0 que se lleva el extremo lejano. Con
+> el inicio correcto, la regla se cumple solo en 67 de 269 pares. **No vale para la máquina real.**
+
 **Contexto (del otro equipo, README del 23 dic).** Entre un desbordamiento y el siguiente, la cadena se predice con
 `casc`, el llenado hasta la capacidad y la relectura. Los cambios que la predicción no explica están en el extremo del
 motor, donde el transitorio pasa palabras del contador derecho a la cadena. Les falta la regla de cuántas palabras
@@ -287,11 +292,11 @@ sus cadenas (`events_5.4e279.txt`) se leen en la cabeza del acarreo final, y las
 - Las 12 líneas `P` anteriores a 10^10 pasos son idénticas, en cinta, cabeza, estado y número de E1, a la simulación
   directa con su `c/tapeat.c`.
 - En los 83 desbordamientos que coinciden con su registro (nuestro índice es el suyo + 9), la racha superior es igual
-  y su cadena coincide con la nuestra salvo en las últimas 0 a 4 palabras junto al motor (12 iguales, 46 difieren en
-  1, 20 en 2, 5 en 3 o 4). Nunca es más larga que la nuestra. Es lo esperable: su lectura está a medio acarreo y la
-  nuestra no.
+  y su cadena coincide con la nuestra salvo en las últimas 0 a 4 palabras junto al motor. Nunca es más larga que la
+  nuestra. *La explicación que se dio aquí («su lectura está a medio acarreo») era errónea; la correcta está en la
+  octava parte.*
 
-**Primer uso (observado).** Con estos contextos, la regla de la quinta parte se cumple con palabras de motor 010 y 000
+**Primer uso (observado; invalidado, ver la octava parte).** Con estos contextos, la regla de la quinta parte se cumple con palabras de motor 010 y 000
 en la mayoría de los pares, pero no en todos. Falla siempre con la palabra 100, que no salió en nuestras cintas al
 azar, y ahí el transitorio escribe bloques T. Se analiza en la fase 2 del plan.
 
@@ -299,6 +304,9 @@ Datos: `P_lineas.txt.gz` (las líneas `P`) y `contextos.txt.gz` (la salida de `d
 en blanco, se amplía mientras corre; en este commit, 403 desbordamientos (hasta (3.195e+241) pasos).
 
 ## Séptima parte: de dónde salen los bloques (24 dic; fase 2, en curso; observado)
+
+> **Corregido en la octava parte.** Las cifras de abajo usan el inicio de motor equivocado. Con el inicio correcto: t
+> llega a 25, no a 17, y la rigidez desde el motor se mantiene. La prueba de localidad está por repetir.
 
 Con los contextos reales de la sexta parte (los primeros 262 desbordamientos, hasta el 270):
 
@@ -324,6 +332,42 @@ Con los contextos reales de la sexta parte (los primeros 262 desbordamientos, ha
 **Consecuencia para el plan.** La regla del extremo del motor no es una función de una ventana corta. Por eso la
 fase 2 tal como estaba planteada (una regla finita, enumerable y demostrable caso por caso) no cierra. Lo que sí
 sugieren los datos es una cota: t acotado mientras k crece. Eso es la fase 3, y no necesita conocer la regla.
+
+## Octava parte: revisión del conteo de bloques (24 dic; calculado)
+
+**La discrepancia.** En su desbordamiento 13 el otro equipo cuenta 5 bloques y un margen k − 4t − 2 = 3. Nuestros
+contextos daban 6 bloques allí, y un margen mínimo de −9.
+
+**Qué se hizo.**
+- Se corrió su propio código (`py/transient/casc.py run`, sin cambios salvo una línea que imprime cada
+  desbordamiento: `contextos/casc_rev.patch`; resumen en `contextos/casc_run_nuestras_cintas.txt`) sobre nuestras líneas de fin de salto (`contextos/T_lineas.txt.gz`, el mismo formato que su
+  `preov`).
+- Da exactamente su resumen: margen mínimo 3 en el desbordamiento 13, con k = 25 y 5 bloques, y las mismas cadenas
+  que su `events_5.4e279.txt` en 57 de 58 (en la otra, la de `events` es un prefijo). Las cintas son las mismas; lo distinto es el instante que cada uno toma como inicio
+  de motor.
+
+**La causa (calculada; `contextos/caminata.py`).**
+- Nuestro `dumpP` tomaba la última visita en C a la celda más visitada, que es el hub de su acelerador.
+- En 38 de 58 desbordamientos, la llamada Q0 empieza entre 11 y 123 celdas a la izquierda y más tarde. En los dos casos
+  trazados, desde ahí la cabeza camina a la izquierda en estado C, de 2 en 2 celdas, a lo largo de esa distancia, y
+  solo entonces empieza la llamada en protocolo Q0 que atraviesa la cadena hasta el extremo lejano.
+  Ejemplo: en su desbordamiento 1 la caminata pasa por 54, 52, …, 44 y la llamada empieza en 43.
+- Su criterio (`find_start`) toma ese inicio, y su `casc` coincide celda a celda con la máquina desde ahí.
+- Las celdas de la caminata no son filas de la cadena en el desbordamiento, y nosotros las contábamos como filas,
+  bloques incluidos.
+- **Su margen es correcto. El nuestro estaba mal.**
+
+**Rehecho con su criterio (`contextos/contexto_suyo.py`, que usa su `find_start`).** Son 486 desbordamientos, de
+los que 8 no tienen inicio de motor:
+- margen mínimo k − 4t − 2 = 3, en su desbordamiento 13 (como ellos);
+- t llega a 25 (k = 575 en nuestro desbordamiento 502);
+- de un desbordamiento al siguiente, t cambia entre −5 y +8: 176 veces 0, 147 veces ±1, 92 veces ±2;
+- medida desde el motor, la estructura sigue siendo rígida: las distancias de los bloques se desplazan juntas lo
+  que añade el transitorio;
+- la regla de la quinta parte no se cumple (67 de 269 pares; en 216 la predicción no es prefijo).
+
+Datos: `contextos/contextos_inicio_real.txt.gz`. **Pendiente:** repetir la prueba de localidad de la séptima parte
+con este inicio.
 
 ## Verificar desde cero
 ```
