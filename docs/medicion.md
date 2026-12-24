@@ -22,7 +22,7 @@ Los importes son la media por corrida, a precio de lista.
 - `/fabrica:ciclo` se reserva para diseños poco claros, varios componentes o cambios difíciles de revertir.
 - Las segundas revisiones miran solo lo que cambió.
 
-Antes de publicarla, dos revisiones independientes encontraron en los controles 14 grupos de fallos que las 51 pruebas de entonces no veían; el peor, que un comentario delante de una orden se saltaba la guardia. Están corregidos con 31 pruebas más. Las cifras de esta página se midieron antes de esas correcciones, que no cambian las instrucciones que recibe el agente.
+Antes de publicarla, tres revisiones independientes encontraron en los controles 15 grupos de fallos que las 51 pruebas de entonces no veían; el peor, que un comentario delante de una orden se saltaba la guardia. Están corregidos con 33 pruebas más. Las cifras de esta página se midieron antes de esas correcciones, que no cambian las instrucciones que recibe el agente.
 
 ## Límites
 - Son pocas corridas: 5 de 5 frente a 1 de 3 apunta a una mejora, pero no la demuestra.

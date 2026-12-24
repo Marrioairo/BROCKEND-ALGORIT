@@ -516,6 +516,38 @@ class Revision(Base):
         self.commit()
         self.assertTrue(self.bloquea(session_id="otra"))
 
+    def test_traer_lo_que_otro_subio_a_una_rama_compartida(self):
+        self.git("checkout", "-q", "-b", "f")
+        self.git("config", "remote.origin.url", ".")
+        self.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+        self.git("config", "branch.f.remote", "origin")
+        self.git("config", "branch.f.merge", "refs/heads/f")
+        self.escribir("auth.py", "de otra persona")
+        self.commit()
+        self.git("update-ref", "refs/remotes/origin/f", "HEAD")  # como un git pull
+        r = self.hook("puerta")
+        self.assertNotIn("decision", r)
+        self.assertIn("SIN REVISIÓN", r["systemMessage"])
+        self.escribir("auth.py", "de esta sesión")
+        self.commit()
+        self.assertIsNotNone(self.push())
+        self.git("update-ref", "refs/remotes/origin/f", "HEAD")  # subido con permiso
+        self.assertTrue(self.bloquea())
+
+    def test_confirmar_documentacion_en_la_rama_de_otro(self):
+        self.git("checkout", "-q", "-b", "ajena")
+        self.escribir("auth.py", "de otra persona")
+        self.commit()
+        self.git("checkout", "-q", "-")
+        time.sleep(2.1)
+        self.hook("inicio", session_id="otra")
+        self.git("checkout", "-q", "ajena")
+        self.escribir("a.txt", "documentación")
+        self.commit()
+        r = self.hook("puerta", session_id="otra")
+        self.assertNotIn("decision", r)
+        self.assertIn("SIN REVISIÓN", r["systemMessage"])
+
     def test_activar_el_control_y_confirmar_en_el_mismo_turno(self):
         config = json.loads((self.repo / ".fabrica/config.json").read_text())
         self.escribir("pagos.py", "1")

@@ -593,13 +593,19 @@ def con_aviso(resultado, texto):
     return {**resultado, "systemMessage": f"{resultado.get('systemMessage', '')} {texto}".strip()}
 
 
-def confirmada_antes(raiz, config, version, hora):
-    """Si es la versión de un commit anterior a la sesión, como al cambiar a la rama de otra persona.
+def confirmada_antes(raiz, config, version, hora, deuda):
+    """Si la versión ya estaba en un commit anterior a la sesión, o vino de la rama remota que se sigue.
 
-    Si no consta cuándo empezó la sesión, no se sabe quién la hizo: también se avisa sin obligar.
+    Es lo normal al abrir la rama de otra persona o traer lo que subió. Si no consta cuándo empezó la
+    sesión, no se sabe quién hizo el último commit: también se avisa sin obligar.
     """
-    return version == huella_sensible(raiz, definicion_sensible(config), "HEAD") and (
-        hora is None or int(git(raiz, "log", "-1", "--format=%ct") or hora) < hora)
+    if hora is None:
+        commits = ["HEAD"]
+    else:
+        commits = [git(raiz, "rev-list", "-1", f"--before={hora - 1}", "HEAD"),
+                   None if version in deuda else git(raiz, "rev-parse", "-q", "--verify", "@{upstream}")]
+    definicion = definicion_sensible(config)
+    return any(c and version == huella_sensible(raiz, definicion, c) for c in commits)
 
 
 def exigir_revision(entrada, raiz, config, resultado):
@@ -615,7 +621,8 @@ def exigir_revision(entrada, raiz, config, resultado):
                        for r in datos["en_curso"].values())
         en_rojo = "EN ROJO" in (resultado or {}).get("systemMessage", "")
         evento = None
-        if al_empezar.get("version") == version or confirmada_antes(raiz, config, version, al_empezar.get("hora")):
+        if al_empezar.get("version") == version or confirmada_antes(
+                raiz, config, version, al_empezar.get("hora"), datos["deuda"]):
             if al_empezar.get("avisada") != version:
                 al_empezar["avisada"] = version
                 resultado = con_aviso(resultado, "Fábrica: hay código sensible SIN REVISIÓN independiente, "
