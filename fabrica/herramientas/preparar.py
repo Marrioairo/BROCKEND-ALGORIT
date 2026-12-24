@@ -128,6 +128,10 @@ def principal():
     raiz = op.ruta.resolve()
     if not raiz.is_dir():
         sys.exit(f"No existe la carpeta {raiz}")
+    git = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=raiz, capture_output=True, text=True)
+    if git.returncode == 0 and Path(git.stdout.rstrip("\n")).resolve() != raiz:
+        sys.exit(f"{raiz} es una carpeta del repositorio {git.stdout.strip()}, y los controles solo leen la "
+                 "configuración de la raíz. No se cambió nada: prepara la raíz e indica --perfil.")
     perfiles = op.perfil or detectar(raiz)
     if not perfiles and not op.revision:
         sys.exit("No reconozco la tecnología. Indica --perfil: " + ", ".join(PERFILES))
@@ -160,7 +164,7 @@ def principal():
     permisos = [] if op.revision else [c for p in perfiles for c in PERFILES[p](raiz)["permisos"]]
     escribir(ruta_ajustes, ajustes(actuales, permisos, op.autonomo))
     print("Actualizado .claude/settings.json")
-    if subprocess.run(["git", "rev-parse"], cwd=raiz, capture_output=True).returncode:
+    if git.returncode:
         print("AVISO: no es un repositorio git; la puerta de calidad necesita git")
 
 

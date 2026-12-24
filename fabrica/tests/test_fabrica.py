@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -149,6 +150,39 @@ class Guardia(Base):
         self.assertIsNone(editar("Write", "file_path", self.repo / ".fabrica/trabajo/revision.md"))
         self.assertIsNone(editar("Write", "file_path", self.repo.parent / "informe.md"))
         self.assertEqual(editar("Write", "file_path", self.repo / ".fabrica/config.json"), "ask")
+
+    def test_entiende_ordenes_de_varias_lineas(self):
+        for c in ("# Subir la rama\ngit push --force", "git add . # todo\ngit push --force",
+                  "curl http://x/y#z && git push --force", "# don't\ngit push --force",
+                  "git commit -F - <<'EOF'\nDon't # nada\nEOF\ngit push --force",
+                  "git commit -m \"$(cat <<'EOF'\nDon't \"x\"\nEOF\n)\" && git push --force",
+                  "for f in a b; do claude -p x; done", "if npm test; then npm publish; fi",
+                  "if true; then\n  git push --force\nfi", "! git push --force", "{ git push --force; }",
+                  "bash -c 'cd x && git push --force'", "git push \\\n  --force", "git push > log --force",
+                  "sudo -u ana git push --force", "echo it's; git push --force"):
+            self.assertEqual(self.decide(c), "ask", c)
+        for c in ("cat > a.md <<'EOF'\nnpm publish\ngit push --force\nEOF", "# git push --force",
+                  "ls # git push --force", "ls # antes; git push --force", "git commit -m 'uno\n# dos\ngit push --force'", "echo $((1<<2))",
+                  "grep x <<< 'git push --force'", "echo a > npm publish"):
+            self.assertIsNone(self.decide(c), c)
+
+    def test_reconoce_otras_formas_de_publicar(self):
+        for c in ("python3 -m twine upload dist/*", "docker buildx build --push .", "docker build --push .",
+                  "pnpm --filter foo publish", "uv publish", "poetry publish", "mvn -B clean deploy",
+                  "dotnet nuget push a.nupkg", "docker compose -f a.yml push", "uv run twine upload dist/*"):
+            self.assertEqual(self.decide(c), "ask", c)
+        for c in ("docker buildx build .", "mvn package", "docker compose ps", "uv run app.py", "python3 -m venv x"):
+            self.assertIsNone(self.decide(c), c)
+
+    def test_modo_revision_reconoce_ordenes_habituales(self):
+        self.escribir(".fabrica/config.json", '{"modo": "revision"}')
+        for c in ("# pruebas\npytest", "./gradlew test", "./mvnw test", "uv run pytest", "poetry run pytest -q",
+                  "g++ a.cpp", "tox", "bun test", "npm t", "docker compose up", "python3.12 -m unittest",
+                  "sed -i s/a/b/ src/auth.py", "sed -n -i.bak p x", "perl -pi -e x a", "cargo fmt", "gofmt -w ."):
+            self.assertEqual(self.decide(c), "deny", c)
+        for c in ("docker compose ps", "sed -n 1,9p a.py", "cargo fmt --check", "gofmt -l .", "npm view x",
+                  "git log --grep=test", "perl -ne print a"):
+            self.assertIsNone(self.decide(c), c)
 
     def test_protege_config_existente(self):
         def editar(ruta):
@@ -339,6 +373,50 @@ class Revision(Base):
                   last_assistant_message="")
         self.assertTrue(self.bloquea())
 
+    def test_un_revisor_que_no_termina_no_cuenta_para_siempre(self):
+        self.escribir("auth.py", "2")
+        self.hook("revision", hook_event_name="SubagentStart", agent_id="r", agent_type="fabrica:revisor")
+        self.assertIn("SIN REVISIÓN", self.hook("puerta")["systemMessage"])
+        self.assertTrue(self.bloquea(session_id="otra"))
+        ruta = self.repo / ".git/fabrica/revisiones.json"
+        datos = json.loads(ruta.read_text())
+        datos["en_curso"]["r"]["hora"] -= 24 * 3600
+        datos["avisado"] = None
+        ruta.write_text(json.dumps(datos))
+        self.assertTrue(self.bloquea())
+
+    def test_revisores_en_paralelo_no_se_pisan(self):
+        self.escribir("auth.py", "2")
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.repo)}
+
+        def lanzar(evento):
+            procesos = [subprocess.Popen([sys.executable, str(SCRIPT), "revision"], env=env, text=True,
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE) for _ in range(6)]
+            for i, p in enumerate(procesos):
+                p.stdin.write(json.dumps({"session_id": "s", "agent_id": str(i), "agent_type": "fabrica:revisor",
+                                          "hook_event_name": evento, "last_assistant_message": "ok"}))
+                p.stdin.close()
+            for p in procesos:
+                p.wait()
+                self.assertEqual(p.stdout.read(), "")
+                p.stdout.close()
+        ruta = self.repo / ".git/fabrica/revisiones.json"
+        for _ in range(3):
+            lanzar("SubagentStart")
+            self.assertEqual(len(json.loads(ruta.read_text())["en_curso"]), 6)
+            lanzar("SubagentStop")
+            self.assertEqual(json.loads(ruta.read_text())["en_curso"], {})
+            self.assertIsNone(self.push())
+            self.escribir("auth.py", (self.repo / "auth.py").read_text() + "x")
+
+    def test_sin_git_el_revisor_no_da_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.repo = Path(d)
+            self.escribir(".fabrica/config.json", '{"sensible": ["*.py"]}')
+            for evento in ("SubagentStart", "SubagentStop"):
+                self.assertIsNone(self.hook("revision", hook_event_name=evento, agent_id="r",
+                                            agent_type="fabrica:revisor", last_assistant_message="ok"))
+
     def test_borrar_codigo_sensible_tambien_cuenta(self):
         (self.repo / "auth.py").unlink()
         self.assertTrue(self.bloquea())
@@ -349,6 +427,124 @@ class Revision(Base):
         self.hook("inicio", session_id="otra")
         self.assertIsNotNone(self.push())
         self.assertIn("SIN REVISIÓN", self.hook("puerta", session_id="otra")["systemMessage"])
+
+    def test_lo_que_dejo_otra_sesion_interrumpida_se_avisa_y_no_se_da_por_revisado(self):
+        self.escribir("auth.py", "2")
+        self.hook("inicio", session_id="otra")
+        self.assertIsNotNone(self.push())
+        r = self.hook("puerta", session_id="otra")
+        self.assertNotIn("decision", r)  # no lo cambió esta sesión: se avisa una vez, no se obliga
+        self.assertIn("SIN REVISIÓN", r["systemMessage"])
+        self.assertIsNone(self.hook("puerta", session_id="otra"))
+        self.assertIsNotNone(self.push())
+        self.assertTrue(self.bloquea())  # la sesión que lo cambió sí tiene que revisarlo
+
+    def test_retocar_lo_pendiente_no_lo_da_por_revisado(self):
+        self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+        self.escribir("auth.py", "3")
+        self.commit()
+        self.hook("inicio", session_id="otra")
+        self.assertIsNotNone(self.push())
+        self.assertIn("SIN REVISIÓN", self.hook("puerta", session_id="otra")["systemMessage"])
+
+    def test_lo_pendiente_en_un_worktree_sigue_pendiente_al_fusionar(self):
+        principal = self.repo
+        with tempfile.TemporaryDirectory() as d:
+            self.git("worktree", "add", "-q", "-b", "f", f"{d}/w ñ")
+            self.repo = Path(d).resolve() / "w ñ"
+            self.escribir("auth.py", "2")
+            self.commit()
+            self.assertTrue(self.bloquea(session_id="w"))
+            self.repo = principal
+            self.git("worktree", "remove", "--force", f"{d}/w ñ")
+        self.git("merge", "-q", "f")
+        self.hook("inicio", session_id="otra")
+        self.assertIsNotNone(self.push())
+
+    def remoto(self, contenido):
+        """Deja en origin/main una versión de auth.py que hizo otra persona."""
+        self.git("checkout", "-q", "-b", "ajena")
+        self.escribir("auth.py", contenido)
+        self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("checkout", "-q", "-")
+
+    def test_traer_lo_ya_integrado_no_exige_revision(self):
+        self.remoto("de otra persona")
+        self.git("merge", "-q", "origin/main")
+        self.assertIsNone(self.hook("puerta"))
+        self.assertIsNone(self.push())
+
+    def test_integrar_sin_revisar_no_borra_la_deuda(self):
+        self.escribir("auth.py", "2")
+        self.commit()
+        self.assertIsNotNone(self.push())
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.assertTrue(self.bloquea())
+        self.escribir("auth.py", "3")
+        self.assertTrue(self.bloquea())
+        self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.assertIsNotNone(self.hook("puerta"))
+
+    def test_un_estado_ilegible_no_apaga_los_controles(self):
+        self.escribir("auth.py", "2")
+        for roto in ("", '{"acep', "[]"):
+            (self.repo / ".git/fabrica/revisiones.json").write_text(roto)
+            self.assertIn("sin revisión", self.push(), roto)
+            (self.repo / ".git/fabrica/revisiones.json").write_text(roto)
+            self.assertTrue(self.bloquea(), roto)
+        self.commit()
+        (self.repo / ".git/fabrica/revisiones.json").write_text("")
+        self.assertIn("sin revisión", self.push())
+
+    @unittest.skipIf(sys.platform == "darwin", "macOS solo admite nombres UTF-8")
+    def test_nombres_de_archivo_que_no_son_utf8(self):
+        with open(os.fsencode(self.repo) + b"/a\xf1o_auth.py", "w") as f:
+            f.write("1")
+        self.assertIn("sin revisión", self.push())
+        self.assertTrue(self.bloquea())
+        self.revisar()
+        self.assertIsNone(self.push())
+
+    def test_si_no_se_puede_comprobar_se_pregunta(self):
+        (self.repo / ".git/fabrica/revisiones.json").unlink()
+        (self.repo / ".git/fabrica/revisiones.json").mkdir()
+        self.assertIn("no se pudo comprobar", self.push())
+        r = self.hook("guardia", tool_name="Bash", tool_input={"command": "git push --force"})
+        self.assertIn("forzado", r["hookSpecificOutput"]["permissionDecisionReason"])
+
+    def test_ampliar_lo_sensible_no_exige_revisar_lo_ya_confirmado(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir("pagos.py", "1")
+        self.commit()
+        self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": ["*auth*.py", "pagos.py"]}))
+        self.assertIsNone(self.hook("puerta"))
+        self.escribir("pagos.py", "2")
+        self.assertTrue(self.bloquea())
+
+    def test_ampliar_lo_sensible_no_borra_la_deuda(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir("auth.py", "2")
+        self.commit()
+        self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": ["*.py"]}))
+        self.assertIsNotNone(self.push())
+
+    def test_archivos_grandes_ajenos_no_frenan_la_guardia(self):
+        with open(self.repo / "volcado.bin", "wb") as f:
+            f.truncate(3_000_000_000)
+        antes = time.monotonic()
+        self.assertIsNone(self.push())
+        self.assertLess(time.monotonic() - antes, 5)
+
+    def test_un_fallo_en_las_pruebas_no_apaga_la_revision(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir(".fabrica/config.json", json.dumps({**config, "verificar": {"p": "true"}, "tiempo_max": "x"}))
+        self.escribir("auth.py", "2")
+        r = self.hook("puerta")
+        self.assertEqual(r["decision"], "block")
+        self.assertIn("error interno", r["systemMessage"])
 
     def test_retomar_o_compactar_no_da_por_revisado(self):
         self.escribir("auth.py", "2")

@@ -15,12 +15,12 @@ EVENTOS = ["pruebas en rojo", "termina en rojo", "revision exigida", "revision h
 
 
 def principal(ruta="."):
-    r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "fabrica/registro.jsonl"],
+    r = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                        cwd=ruta, capture_output=True, text=True)
     if r.returncode:
         sys.exit(f"{ruta} no es un repositorio git")
     try:
-        with open(r.stdout.strip(), encoding="utf-8") as f:
+        with open(r.stdout.rstrip("\n") + "/fabrica/registro.jsonl", encoding="utf-8") as f:
             cuenta = Counter((e["dia"], e["evento"]) for e in map(json.loads, f))
     except FileNotFoundError:
         print("Sin registro todavía en esta copia.")

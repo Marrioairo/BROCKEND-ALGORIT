@@ -27,6 +27,16 @@ class Preparar(unittest.TestCase):
     def leer(self, ruta):
         return json.loads((self.raiz / ruta).read_text(encoding="utf-8"))
 
+    def test_en_una_subcarpeta_del_repositorio_para_sin_cambiar_nada(self):
+        subprocess.run(["git", "init", "-q", str(self.raiz)], check=True)
+        self.escribir("back/go.mod")
+        r = subprocess.run([sys.executable, str(SCRIPT), str(self.raiz / "back"), "--publico"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("raíz", r.stderr)
+        self.assertFalse((self.raiz / "back/.fabrica").exists())
+        self.assertEqual(self.correr("--perfil", "go").returncode, 0)
+
     def test_detecta_proyecto_mixto(self):
         self.escribir("Cargo.toml")
         self.escribir("legado/SALDO.CBL")
