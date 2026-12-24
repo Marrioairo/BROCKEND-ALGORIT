@@ -296,7 +296,34 @@ en la mayoría de los pares, pero no en todos. Falla siempre con la palabra 100,
 azar, y ahí el transitorio escribe bloques T. Se analiza en la fase 2 del plan.
 
 Datos: `P_lineas.txt.gz` (las líneas `P`) y `contextos.txt.gz` (la salida de `dumpP`), de la corrida desde la cinta
-en blanco hasta 5,8·10^74 pasos (122 desbordamientos).
+en blanco, se amplía mientras corre; en este commit, 403 desbordamientos (hasta (3.195e+241) pasos).
+
+## Séptima parte: de dónde salen los bloques (24 dic; fase 2, en curso; observado)
+
+Con los contextos reales de la sexta parte (los primeros 262 desbordamientos, hasta el 270):
+
+- **El número de bloques no crece con k.** t (bloques `110` en la cadena) vale como mucho 17, mientras la racha
+  superior crece con el índice (k = 323 en el desbordamiento 270) y la parte media también (214 filas allí).
+- **Medida desde el extremo del motor, la estructura es casi rígida.** De un desbordamiento al siguiente, las
+  distancias de los bloques al motor (en filas) se desplazan casi todas lo mismo: lo que añade el transitorio, 0 a 5
+  filas. Los cambios de verdad son tres:
+  - un par de bloques pegados (TT) desaparece y deja un dígito;
+  - un bloque se corre una fila;
+  - el transitorio escribe bloques nuevos en las últimas filas (sobre todo con la palabra de motor 100).
+  `contextos/dinam.py` lo tabula.
+- **El transitorio no es local.** Desde la cinta del desbordamiento se cambian al azar los tokens del contador
+  derecho a partir del token J. Se simulan 400.000 pasos y se compara la estructura de la cadena en el último inicio
+  de motor (`contextos/localidad.c`, desbordamientos 30 a 41, 20 variantes por J).
+  - Con J = 1 a 8 la estructura cambia a menudo.
+  - Con J = 12, en el desbordamiento 41 cambia en las 20 variantes.
+  - Desde J = 24 no cambia en ninguna.
+  - Así que los bloques que escribe dependen de hasta 12 a 16 tokens del contador, no solo del primero. Encaja con lo
+    que describe el otro equipo (README, «The transient»): un desfase que recorre el contador derecho.
+  - Salida: `contextos/localidad_30_41.txt`.
+
+**Consecuencia para el plan.** La regla del extremo del motor no es una función de una ventana corta. Por eso la
+fase 2 tal como estaba planteada (una regla finita, enumerable y demostrable caso por caso) no cierra. Lo que sí
+sugieren los datos es una cota: t acotado mientras k crece. Eso es la fase 3, y no necesita conocer la regla.
 
 ## Verificar desde cero
 ```
