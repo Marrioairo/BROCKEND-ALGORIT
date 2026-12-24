@@ -281,8 +281,8 @@ El script trabaja en un directorio temporal nuevo:
 - repite los cálculos exhaustivos y los compara con los guardados;
 - repite el análisis de la regla del extremo del motor sobre los volcados guardados.
 
-Resultado (24 dic 2026, clon limpio de esta rama, commit `67a8557`): **todo OK**, con 34 resultados en Lean y la
-relectura reproducida, incluidas `desf2.py` y `desf3.py`. Tarda unos 2 minutos. El verificador
+Resultado (24 dic 2026, clon limpio de esta rama, commit `24c22c4`): **todo OK**, con 34 resultados en Lean y la
+relectura reproducida, incluidas `desf2.py`, `desf3.py` y la regla del extremo del motor. Tarda unos 2 minutos. El verificador
 falla, como debe, si se le añade un `sorry` o un `axiom`.
 
 ## Resumen de esta parte (cerrada)
