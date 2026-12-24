@@ -166,6 +166,14 @@ class Guardia(Base):
                   "grep x <<< 'git push --force'", "echo a > npm publish"):
             self.assertIsNone(self.decide(c), c)
 
+    def test_no_se_atasca_con_ordenes_largas(self):
+        for c in ("python3 -c '" + "cout << x;\n" * 20000 + "'", "cat > a.cpp <<'FIN.CPP'\n" + "cout << x;\n" * 20000 + "FIN.CPP",
+                  "cat <<EOF\n" + "texto it's largo\n" * 15000):
+            antes = time.monotonic()
+            self.decide(c + "\n")
+            self.assertLess(time.monotonic() - antes, 2, c[:20])
+        self.assertEqual(self.decide("cat <<A <<'B'\nit's\nA\nit's\nB\ngit push --force"), "ask")
+
     def test_reconoce_otras_formas_de_publicar(self):
         for c in ("python3 -m twine upload dist/*", "docker buildx build --push .", "docker build --push .",
                   "pnpm --filter foo publish", "uv publish", "poetry publish", "mvn -B clean deploy",
@@ -453,6 +461,7 @@ class Revision(Base):
         with tempfile.TemporaryDirectory() as d:
             self.git("worktree", "add", "-q", "-b", "f", f"{d}/w ñ")
             self.repo = Path(d).resolve() / "w ñ"
+            self.hook("inicio", session_id="w")
             self.escribir("auth.py", "2")
             self.commit()
             self.assertTrue(self.bloquea(session_id="w"))
@@ -476,6 +485,146 @@ class Revision(Base):
         self.assertIsNone(self.hook("puerta"))
         self.assertIsNone(self.push())
 
+    def test_que_avance_la_rama_principal_no_exige_revision(self):
+        self.remoto("de otra persona")
+        self.git("merge", "-q", "origin/main")
+        self.git("branch", "-D", "ajena")
+        self.remoto("de otra persona, más tarde")  # como un git fetch
+        self.assertIsNone(self.hook("puerta"))
+        self.assertIsNone(self.push())
+        self.git("checkout", "-q", "-b", "tarea")
+        self.escribir("a.txt", "solo documentación")
+        self.commit()
+        self.hook("inicio", session_id="otra")
+        self.assertIsNone(self.hook("puerta", session_id="otra"))
+        self.assertIsNone(self.push())
+
+    def test_mirar_la_rama_de_otro_avisa_pero_no_obliga(self):
+        self.git("checkout", "-q", "-b", "ajena")
+        self.escribir("auth.py", "de otra persona")
+        self.commit()
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--amend", "-m", "x")
+        self.git("checkout", "-q", "-")
+        time.sleep(1.1)
+        self.hook("inicio", session_id="otra")
+        self.git("checkout", "-q", "ajena")
+        r = self.hook("puerta", session_id="otra")
+        self.assertNotIn("decision", r)
+        self.assertIn("SIN REVISIÓN", r["systemMessage"])
+        self.assertIsNotNone(self.push())
+        self.escribir("auth.py", "de esta sesión")
+        self.commit()
+        self.assertTrue(self.bloquea(session_id="otra"))
+
+    def test_activar_el_control_y_confirmar_en_el_mismo_turno(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir("pagos.py", "1")
+        self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": ["*auth*.py", "pagos.py"]}))
+        self.commit()
+        self.assertTrue(self.bloquea())
+        self.assertIsNotNone(self.push())
+
+    def test_compactar_antes_de_ampliar_lo_sensible_no_da_por_revisado(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        self.escribir("pagos.py", "1")
+        self.commit()
+        self.hook("inicio")
+        self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": ["*auth*.py", "pagos.py"]}))
+        self.assertTrue(self.bloquea())
+
+    def test_volver_a_definir_lo_sensible_no_borra_deuda(self):
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+
+        def definir(*patrones):
+            self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": patrones}))
+        definir("*auth*.py", "pagos.py")
+        self.escribir("pagos.py", "1")
+        self.commit()
+        self.assertTrue(self.bloquea())
+        definir("auth.py")
+        self.hook("inicio", session_id="otra")
+        definir("auth.py", "pagos.py")
+        self.assertIsNotNone(self.push())
+
+    def test_activar_el_control_por_primera_vez_y_confirmar(self):
+        import shutil
+        shutil.rmtree(self.repo / ".git/fabrica")
+        config = (self.repo / ".fabrica/config.json").read_text()
+        self.escribir(".fabrica/config.json", "{}")
+        self.commit()
+        self.hook("inicio")
+        self.escribir(".fabrica/config.json", config)
+        self.escribir("auth.py", "2")
+        self.commit()
+        self.assertTrue(self.bloquea())
+
+    def nuevo_repo(self, git=True):
+        import shutil
+        shutil.rmtree(self.repo / ".git")
+        (self.repo / "auth.py").unlink()
+        if git:
+            self.git("init", "-q")
+
+    def test_crear_el_repositorio_a_mitad_no_da_por_revisado(self):
+        self.nuevo_repo(git=False)
+        self.hook("inicio")
+        self.escribir("auth.py", "1")
+        self.git("init", "-q")
+        self.commit()
+        self.assertIn("SIN REVISIÓN", self.hook("puerta")["systemMessage"])
+        self.assertIsNotNone(self.push())
+
+    def test_sin_codigo_sensible_no_se_exige_nada(self):
+        for git in (True, False):
+            self.nuevo_repo(git)
+            self.hook("inicio")
+            if not git:
+                self.git("init", "-q")
+            for _ in range(2):
+                self.assertIsNone(self.hook("puerta"))
+                self.assertIsNone(self.hook("puerta", session_id="sin inicio"))
+                self.assertIsNone(self.push())
+                self.commit() if not self.git("log", "--all", "--oneline") else None
+            self.escribir("auth.py", "1")
+            self.assertTrue(self.bloquea())
+            (self.repo / "auth.py").unlink()
+            self.assertIsNone(self.hook("puerta"))
+            self.escribir("auth.py", "1")
+
+    def test_dos_definiciones_de_sensible_no_borran_deuda(self):
+        config = json.loads((self.repo / ".fabrica/config.json").read_text())
+        ampliada = json.dumps({**config, "sensible": ["*auth*.py", "pagos.py"]})
+        self.escribir(".fabrica/config.json", ampliada)
+        self.escribir("pagos.py", "1")
+        self.commit()
+        self.assertTrue(self.bloquea())
+        self.escribir(".fabrica/config.json", json.dumps(config))
+        self.hook("inicio", session_id="otra")
+        self.escribir(".fabrica/config.json", ampliada)
+        self.assertIsNotNone(self.push())
+        self.assertIsNotNone(self.hook("puerta"))
+
+    def test_codigo_versionado_que_tambien_esta_ignorado(self):
+        self.escribir("src/auth.py", "1")
+        self.commit()
+        self.revisar()
+        self.escribir(".gitignore", "src/")
+        self.escribir("src/ignorado_auth.py", "x")
+        self.assertIsNone(self.push())
+        self.escribir("src/auth.py", "2")
+        self.assertTrue(self.bloquea())
+        self.revisar()
+        self.assertIsNone(self.push())
+
+    def test_estado_de_una_version_anterior(self):
+        self.escribir("auth.py", "2")
+        self.commit()
+        (self.repo / ".git/fabrica/revisiones.json").write_text(json.dumps(
+            {"aceptados": ["x"], "pendiente": "y", "en_curso": {"r": "abc"}}))
+        self.assertIn("SIN REVISIÓN", self.hook("puerta")["systemMessage"])
+        self.assertIn("sin revisión", self.push())
+
     def test_integrar_sin_revisar_no_borra_la_deuda(self):
         self.escribir("auth.py", "2")
         self.commit()
@@ -498,6 +647,10 @@ class Revision(Base):
         self.commit()
         (self.repo / ".git/fabrica/revisiones.json").write_text("")
         self.assertIn("sin revisión", self.push())
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD~1")
+        (self.repo / ".git/fabrica/revisiones.json").write_text("")
+        self.hook("inicio", session_id="otra")
+        self.assertIn("sin revisión", self.push())
 
     @unittest.skipIf(sys.platform == "darwin", "macOS solo admite nombres UTF-8")
     def test_nombres_de_archivo_que_no_son_utf8(self):
@@ -519,6 +672,7 @@ class Revision(Base):
         config = json.loads((self.repo / ".fabrica/config.json").read_text())
         self.escribir("pagos.py", "1")
         self.commit()
+        self.hook("inicio", session_id="otra")
         self.escribir(".fabrica/config.json", json.dumps({**config, "sensible": ["*auth*.py", "pagos.py"]}))
         self.assertIsNone(self.hook("puerta"))
         self.escribir("pagos.py", "2")
@@ -602,8 +756,11 @@ class Revision(Base):
     def test_activar_la_fabrica_a_mitad_no_exige_revisar_lo_anterior(self):
         import shutil
         shutil.rmtree(self.repo / ".git/fabrica")
+        self.assertIn("anterior", self.hook("puerta")["systemMessage"])  # no sabe quién lo hizo: avisa una vez
         self.assertIsNone(self.hook("puerta"))
         self.escribir("auth.py", "2")
+        self.assertTrue(self.bloquea())
+        (self.repo / "auth.py").unlink()
         self.assertTrue(self.bloquea())
 
 

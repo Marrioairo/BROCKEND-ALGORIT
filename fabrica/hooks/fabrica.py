@@ -100,7 +100,7 @@ def instantanea(raiz, *orden, rutas=None, limite=None):
         if rutas is None:
             hecho = git(raiz, "add", "-A", env=env, limite=limite)
         else:
-            hecho = not rutas or git(raiz, "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul",
+            hecho = not rutas or git(raiz, "add", "-A", "-f", "--pathspec-from-file=-", "--pathspec-file-nul",
                                      env={**env, "GIT_LITERAL_PATHSPECS": "1"}, entrada="\0".join(rutas))
         return None if hecho is None else git(raiz, *orden, env=env)
 
@@ -108,6 +108,14 @@ def instantanea(raiz, *orden, rutas=None, limite=None):
 def huella(raiz, limite=None):
     """Hash del contenido del árbol. Hacer commit no la cambia."""
     return instantanea(raiz, "write-tree", limite=limite)
+
+
+def definicion_sensible(config):
+    """Qué cuenta como código sensible: [patrones, pruebas que no cuentan]."""
+    return [config.get("sensible") or [], (config.get("tdd") or {}).get("pruebas") or []]
+
+
+SIN_ARCHIVOS = hashlib.sha256(b"").hexdigest()  # huella de un proyecto sin código sensible
 
 
 def huella_sensible(raiz, definicion, ref=None):
@@ -175,8 +183,10 @@ def revisiones(raiz):
         try:
             datos = leer_json(ruta)
         except ValueError:  # ilegible: no se da nada por revisado
-            datos = {"definicion": [[], []]}
-        for clave, vacio in (("aceptados", []), ("deuda", []), ("en_curso", {}), ("inicio", {})):
+            datos = {}
+        if ruta.exists() and "definiciones" not in datos:  # ilegible o de una versión anterior
+            datos = {"definiciones": [[[], []]]}
+        for clave, vacio in (("definiciones", []), ("aceptados", []), ("deuda", []), ("en_curso", {}), ("inicio", {})):
             datos.setdefault(clave, vacio)
         yield datos
         guardar(ruta, datos)
@@ -257,11 +267,17 @@ def inicio(entrada):
             ruta = archivo_estado(raiz, entrada.get("session_id"))
             if not ruta.exists():
                 guardar(ruta, {"verde": actual, "base": git(raiz, "rev-parse", "HEAD")})
-        version = version_sin_revisar(raiz, config_tolerante(raiz))
         if git(raiz, "rev-parse", "--git-dir"):
+            sesion = entrada.get("session_id") or ""
             with revisiones(raiz) as datos:
-                datos["inicio"].setdefault(entrada.get("session_id") or "", {"version": version, "avisada": False})
-                datos["inicio"] = dict(list(datos["inicio"].items())[-MAX_SESIONES:])
+                nueva = "hora" not in datos["inicio"].get(sesion, {})
+                if nueva:
+                    datos["partida"] = git(raiz, "rev-parse", "--verify", "-q", "HEAD")
+            version = version_sin_revisar(raiz, config_tolerante(raiz))
+            if nueva:
+                with revisiones(raiz) as datos:
+                    datos["inicio"][sesion] = {"version": version, "hora": int(time.time())}
+                    datos["inicio"] = dict(list(datos["inicio"].items())[-MAX_SESIONES:])
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
 
@@ -271,17 +287,33 @@ def inicio(entrada):
 
 # --- PreToolUse -------------------------------------------------------------
 
-HEREDOC = re.compile(r"(?<!<)<<-?[ \t]*(['\"\\]?)([\w-]+)['\"]?([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|$)", re.S)
+HEREDOC = re.compile(r"(?<!<)<<-?[ \t]*['\"\\]?([\w.-]+)['\"]?")
 # Piezas que hay que mirar enteras: escapes, textos entre comillas, comentarios y saltos de línea.
 PIEZAS = re.compile(r"""\\.|'[^']*'|"(?:\\.|[^"\\])*"|(?<![^\s;|&()])\#[^\n]*|\n""", re.S)
 
 
+def sin_heredocs(comando):
+    sin_cierre, desde = set(), 0
+    while True:
+        m = HEREDOC.search(comando, desde)
+        if not m:
+            return comando
+        desde = m.end()
+        linea = comando.find("\n", desde)
+        if linea < 0 or m[1] in sin_cierre:
+            continue
+        cierre = re.compile(rf"^[ \t]*{re.escape(m[1])}[ \t]*$", re.M).search(comando, linea + 1)
+        if cierre:
+            comando = comando[:m.start()] + comando[m.end():linea] + comando[cierre.end():]
+            desde = m.start()
+        else:
+            sin_cierre.add(m[1])
+
+
 def limpiar(comando):
     """Quita el texto de los heredocs y los comentarios, y deja una orden por línea separada con `;`."""
-    anterior = None
-    while anterior != comando:
-        anterior, comando = comando, HEREDOC.sub(r"\3\n", comando, count=1)
-    return PIEZAS.sub(lambda m: {"\\\n": " ", "\n": " ; "}.get(m[0], "" if m[0][0] == "#" else m[0]), comando)
+    return PIEZAS.sub(lambda m: {"\\\n": " ", "\n": " ; "}.get(m[0], "" if m[0][0] == "#" else m[0]),
+                      sin_heredocs(comando))
 
 
 def segmentos(comando):
@@ -483,32 +515,39 @@ def codigo_sin_pruebas(raiz, base, tdd):
     return codigo
 
 
+def integrada(raiz, definicion):
+    """Huella del punto donde esta rama se separó de la principal remota: lo de antes no es trabajo de aquí."""
+    for rama in ("origin/HEAD", "origin/main", "origin/master"):
+        base = git(raiz, "merge-base", "HEAD", f"refs/remotes/{rama}")
+        if base:
+            return huella_sensible(raiz, definicion, base)
+    return None
+
+
 def version_sin_revisar(raiz, config):
     """Versión actual del código sensible si nadie independiente la revisó; None si no hay deuda.
 
-    Se parte de lo confirmado en git al activar el control. Después solo cuenta como revisado lo que
-    vio el revisor, o lo que llegó de la rama principal remota sin haber sido antes deuda de aquí.
+    Cuenta como revisado lo que vio el revisor, lo que ya estaba en la rama principal remota y el
+    commit con el que empezó la sesión que activó el control. Lo que fue deuda solo lo salda el revisor.
     """
-    definicion = [config.get("sensible") or [], (config.get("tdd") or {}).get("pruebas") or []]
+    definicion = definicion_sensible(config)
     if not definicion[0] or not git(raiz, "rev-parse", "--git-dir"):
         return None
     version = huella_sensible(raiz, definicion)
+    comun = integrada(raiz, definicion)
     with revisiones(raiz) as datos:
-        anterior = datos.get("definicion")
-        if anterior != definicion:  # control recién activado, o cambió qué es sensible
-            partida = huella_sensible(raiz, definicion, "HEAD")
-            if partida and (anterior is None or
-                            huella_sensible(raiz, anterior, "HEAD") in datos["aceptados"]):
-                agregar(datos["aceptados"], partida)
-            datos["definicion"] = definicion
-        aceptados, deuda = datos["aceptados"], datos["deuda"]
-    if version in aceptados:
-        return None
-    if version not in deuda:
-        for ref in ("origin/HEAD", "origin/main", "origin/master"):
-            if version == huella_sensible(raiz, definicion, f"refs/remotes/{ref}"):
-                return None
-    return version
+        aceptados, deuda, definiciones = datos["aceptados"], datos["deuda"], datos["definiciones"]
+        if definicion not in definiciones:  # control recién activado, o cambió qué es sensible
+            commit = datos.get("partida")
+            partida = huella_sensible(raiz, definicion, commit) if commit else SIN_ARCHIVOS
+            limpia = not definiciones or not commit or bool(definiciones[-1][0]) and (
+                huella_sensible(raiz, definiciones[-1], commit) in [*aceptados, integrada(raiz, definiciones[-1])])
+            if partida not in deuda and limpia and "partida" in datos:
+                agregar(aceptados, partida)
+            elif version == SIN_ARCHIVOS:
+                agregar(aceptados, version)
+            definiciones[:] = definiciones[-MAX_SESIONES:] + [definicion]
+        return None if version in aceptados or (version == comun and version not in deuda) else version
 
 
 def revision(entrada):
@@ -554,6 +593,15 @@ def con_aviso(resultado, texto):
     return {**resultado, "systemMessage": f"{resultado.get('systemMessage', '')} {texto}".strip()}
 
 
+def confirmada_antes(raiz, config, version, hora):
+    """Si es la versión de un commit anterior a la sesión, como al cambiar a la rama de otra persona.
+
+    Si no consta cuándo empezó la sesión, no se sabe quién la hizo: también se avisa sin obligar.
+    """
+    return version == huella_sensible(raiz, definicion_sensible(config), "HEAD") and (
+        hora is None or int(git(raiz, "log", "-1", "--format=%ct") or hora) < hora)
+
+
 def exigir_revision(entrada, raiz, config, resultado):
     if (resultado or {}).get("decision") == "block":
         return resultado
@@ -562,14 +610,14 @@ def exigir_revision(entrada, raiz, config, resultado):
         return resultado
     with revisiones(raiz) as datos:
         sesion = entrada.get("session_id")
-        al_empezar = datos["inicio"].get(sesion or "") or {}
+        al_empezar = datos["inicio"].setdefault(sesion or "", {})
         en_curso = any(r["version"] == version and r["sesion"] == sesion and time.time() - r["hora"] < REVISION_MAX
                        for r in datos["en_curso"].values())
         en_rojo = "EN ROJO" in (resultado or {}).get("systemMessage", "")
         evento = None
-        if al_empezar.get("version") == version:
-            if not al_empezar["avisada"]:
-                al_empezar["avisada"] = True
+        if al_empezar.get("version") == version or confirmada_antes(raiz, config, version, al_empezar.get("hora")):
+            if al_empezar.get("avisada") != version:
+                al_empezar["avisada"] = version
                 resultado = con_aviso(resultado, "Fábrica: hay código sensible SIN REVISIÓN independiente, "
                                                  "anterior a esta sesión.")
         else:
