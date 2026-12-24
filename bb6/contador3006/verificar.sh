@@ -25,10 +25,15 @@ p8() { cd "$D" && LEAN="$LEAN" LEANLIB="$LEANLIB" LEAN_CACHE=off ../../../tools/
   || { tail -20 "$T/lean.txt"; return 1; }
   LEAN_PATH="$LEANLIB:$T/tools/lean/out:$D/out" "$LEAN" Axiomas.lean > "$T/ax.txt" 2>&1; cat "$T/ax.txt"
   [ "$(grep -c "axioms" "$T/ax.txt")" = 2 ] && ! grep "depends on" "$T/ax.txt" | grep -vE "axioms: \[(propext|Classical.choice|Quot.sound)(, (propext|Classical.choice|Quot.sound))*\]"; }
+p9() { "$B/macro" ab "<5> S <1> S <0> 1 <2> S <4> S <6> S <3> S <2>" 3 | tee /dev/stderr | grep -q "A 2 (primero 0)  B 1 (primero 3)" \
+  && PAT=1 "$B/macro" ventchk 1 2000 300 | tee /dev/stderr | grep -qE "creaciones [1-9][0-9]*, fuera de la ventana 0$" \
+  && "$B/macro" peligro 3000000 | tee /dev/stderr | grep -E "^PELIGRO" | awk '{print $3}' | tr '\n' ' ' | grep -qx "395 399 400 " \
+  && "$B/macro" barre "<1> S <2> 0 <5> S <6> S <10> S <9> S <4>" -1 4 4 2000 | grep -q "paran 1,"; }
 N=("" "sim.c = erec.c hasta 2e8 pasos, y el mutante para en 49" "motor macro = corrida real, celda a celda" \
  "motor macro = simulador directo en 500 arranques" "las 13 cintas de forma general paran" \
- "con 5 bloques o menos, un solo patron de parada" "la corrida real congela un 1 (refuta H2)" "Lean sin atajos" "Lean compila sin cache; axiomas")
-for i in 1 2 3 4 5 6 7 8; do ( set +e; ( set -e; p$i ) > "$T/sal/$i" 2>&1; echo $? > "$T/sal/$i.r" ) & done; wait
+ "con 5 bloques o menos, un solo patron de parada" "la corrida real congela un 1 (refuta H2)" "Lean sin atajos" "Lean compila sin cache; axiomas" \
+ "fases 8-11: controles de patrones, ventana y peligro en la corrida real")
+for i in 1 2 3 4 5 6 7 8 9; do ( set +e; ( set -e; p$i ) > "$T/sal/$i" 2>&1; echo $? > "$T/sal/$i.r" ) & done; wait
 R=0
-for i in 1 2 3 4 5 6 7 8; do echo "== $i. ${N[$i]}"; tail -8 "$T/sal/$i"; if [ "$(cat "$T/sal/$i.r")" = 0 ]; then echo ok; else echo FALLO; R=1; fi; done
+for i in 1 2 3 4 5 6 7 8 9; do echo "== $i. ${N[$i]}"; tail -8 "$T/sal/$i"; if [ "$(cat "$T/sal/$i.r")" = 0 ]; then echo ok; else echo FALLO; R=1; fi; done
 [ $R = 0 ] && echo "TODO OK" || echo "HAY FALLOS"; exit $R

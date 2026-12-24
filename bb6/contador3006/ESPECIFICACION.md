@@ -160,3 +160,131 @@ motivaba, que el bloque a la izquierda del trío nunca puede valer 1.
 
 `lean/MarPara.lean`, `forma_general_para`: el núcleo de Lean corre los 137.980 pasos de
 `<1> S <2> 0 <5> S <6> S <10> S <9> S <4>` hasta la parada, sin `native_decide`.
+
+## Fase 8: H4, barrido de la coincidencia (25 dic 2026)
+
+**Idea.** La escalada llega a `<1> 0 1 1 1` con el tercer `1` activo. Para congelar ese `1` hace falta que la zona se
+agote en ese mismo registro. El último bloque baja 2 por registro y casi no toca el resto, así que basta con barrer su
+valor inicial: un z0 con la paridad buena hace que se agote justo ahí.
+
+**Experimento.** `macro barre "CINTA" I DESDE HASTA EVENTOS`: corre la cinta con el bloque I valiendo cada valor del
+intervalo. Imprime las que paran y la nota máxima de cada una. Todos los bloques siguen siendo >= 2.
+
+**Control.** `barre` sobre una de las 13 cintas que paran, con su propio valor, tiene que dar PARA. En un barrido
+corto, el resultado tiene que coincidir con el del simulador directo.
+
+**Qué refuta H4.** Una cinta con bloques >= 2 que para en el motor y en el simulador directo. Después se demuestra en
+Lean, como `forma_general_para`.
+
+**Mecanismo (observado en la traza de `<5> S <1> S <0> 1 <2> S <4> S <6> S <3> S <2>`, `macro traza`).**
+1. `<1> S <0> [0]` con la zona agotándose en ese registro deja `<1> 0 <0> 1 <0> 1 <2>`: dos `1` congelados.
+2. Más tarde, `<0> 1 <2> [0]` consume el 2 y deja un tercer `1` activo. Otra zona que se agota lo congela:
+   `<1> 0 1 1 1 <11>`.
+3. El defecto vuelve al bloque 11, que es impar, lo consume hasta 1 y la máquina para.
+
+## Fase 9: H5, el patrón `<1> S` (un bloque de valor 1 con `S` a su derecha)
+
+**H5a.** La corrida real nunca tiene `<1> S` cerca del defecto activo ni del final.
+**H5b.** Desde bloques >= 2, `<1> S` aparece muy pocas veces o nunca.
+
+**Medición.** Después de cada registro se miran los 6 nodos alrededor del defecto activo (antes y después del paso) y
+los 3 últimos. Se cuentan:
+- A = `<1> S`;
+- B = `<1> 0 <0> 1` (el principio del patrón de parada).
+
+Para cada aparición nueva de A se guarda la regla que la creó: el tipo de paso y los separadores de alrededor.
+
+**Control.** En la traza de arriba, A tiene que salir en el registro 0 y B en el registro 3.
+
+**Qué refuta H5a.** Un solo A en la corrida real. Entonces `<1> S` no sirve como invariante.
+
+**Resultado de H5 (calculado).**
+- Corrida real: 0 apariciones de A en 4.458 millones de registros (2·10^8 eventos). B aparece una vez, en el
+  registro 399, con el `1` activo; se funde en el registro siguiente.
+- Desde bloques >= 2: 0 arranques con A de 600.000. Con B: 24.286.
+- Las 13 cintas de la forma general que paran tienen `<1> S` desde el principio.
+
+## Fase 10: H6, "sin `<1> S`" es un invariante que excluye la parada
+
+**H6a (cierre).** Si una configuración general no tiene `<1> S`, la siguiente tampoco.
+**H6b (parada).** Una configuración general sin `<1> S` no para.
+H6 implica H4 y, como el registro del paso 431 no tiene `<1> S`, que la corrida desde cinta vacía no para.
+
+**Experimento.** `macro sin1s`: arranques generales con bloques desde 0 y sin `<1> S` al principio. Se mira todo el
+nodo cada registro (no solo cerca del defecto) durante los primeros registros, para no perder una creación lejos.
+Se cuentan las creaciones de A (con la regla que la creó) y las paradas.
+
+**Control.** Con A permitido al principio, las paradas tienen que seguir saliendo (como en la fase 5).
+
+**Qué refuta H6a.** Una creación de A, confirmada con el simulador directo.
+**Qué refuta H6b.** Una parada sin A en ningún momento.
+
+**Resultado de H6 (calculado, 2,3 millones de arranques generales sin A).**
+- H6a, refutada en esta forma: A nace en unos 1.000 arranques. Las trazas muestran que nace en el borde izquierdo:
+  un `<1>` como primer bloque hace girar la señal en el borde.
+- H6b: 0 paradas. Control con A al principio: 3 paradas.
+
+**H6' (con el borde real).** La cinta empieza con `(<2> S)^p`, `p >= 3`, como la corrida real. Medición igual que en
+H6, con ese prefijo (`sin1s … PREFIJO`).
+
+**Resultado de H6' (calculado, 2,3 millones de arranques con el borde real `(<2> S)^4`).** A nace en 1.049 arranques y
+no para ninguno. Las 88 creaciones distintas que se trazaron pasan todas por la misma transición:
+`<1> 0 <0> 1 <1> [0]`, es decir, B seguido de un bloque 1 con un defecto `0` activo. El patrón de parada también
+empieza por B. Siguiente pregunta: en qué contextos aparece B y qué bloque queda a su derecha.
+
+**Contextos de B (calculado, 2 millones de arranques con el borde real).** En el 88 % de las apariciones el `1` es el
+defecto activo: `<1> 0 <0> [1] …`, y se funde en el registro siguiente. El B congelado sale de `<1> 0 <x par> [d]`
+cuando la zona se agota justo en el registro en que x llega a 0. En la corrida real esa situación aparece en el
+registro 395 (`<2> S <1> 0 <4> [1]`, z = 220).
+
+## Fase 11: H7, la situación peligrosa solo ocurre al principio de la corrida real
+
+**Medición.** En la corrida real, cada registro con `<1> 0 <x> [d]` (el defecto activo justo después del bloque
+derecho de un `0` congelado que tiene un 1 a su izquierda). Se guardan el registro, x, d y z. Lo mismo para
+cualquier `<1>` cerca del defecto activo.
+
+**Qué refuta H7.** Que siga ocurriendo en registros tardíos. En ese caso el invariante tendría que comparar x con z,
+o sea, aritmética exacta.
+
+**Resultado de H7 (calculado, corrida real, 4.458 millones de registros).** `<1> 0 <x> [d]` solo aparece en los
+registros 395, 399 y 400. Hay un `<1>` cerca del defecto activo en 47,8 millones de registros, pero nunca con un `0`
+congelado a su derecha después del 400.
+
+**Control de la ventana (calculado).** De 15.505 creaciones globales de U (un `<1>` seguido de un separador congelado),
+en 20.000 arranques, todas se ven en la ventana. La ventana no cubre los giros de `reserva`: allí se mira toda la cinta.
+
+**U en la corrida real (calculado, 6·10^7 eventos).** U se ve en la ventana hasta el registro 802.275.340. En 10
+muestras de la cinta entera (eventos 2^16 a 2^25) no hay ningún U. La corrida pasa 23,5 millones de veces por una
+configuración sin defectos, la última de ellas en el registro 265.970.081.
+
+## Fase 12: etapas = configuraciones sin defectos
+
+**Definición.** Una etapa es una configuración sin defecto activo. Entonces todos los separadores son `S`.
+**H8.** En la corrida real, toda etapa tiene todos sus bloques >= 2, salvo quizá el último.
+**H8'.** La clase K (etapas con bloques >= 2, salvo el último) es cerrada: desde K se vuelve a K y nunca se para.
+**Medición.** En cada etapa: separadores que no son `S`, bloques 0 y bloques 1 (sin contar el último). Corrida real y
+arranques al azar en K.
+**Qué refuta H8.** Una etapa real con un bloque < 2. **Qué refuta H8'.** Una parada desde K, o una etapa con un
+bloque < 2.
+
+**Resultado de H8 (calculado).**
+- Corrida real, 4.288 millones de registros, 23,5 millones de etapas: ninguna etapa con un bloque < 2. Se miraron los
+  12 primeros nodos de cada etapa y la cinta entera en 25 etapas (las 2^k). Salida: `resultados/etapas_real.txt`.
+- H8' refutada: desde K al azar salen de K 352 de 300.000 arranques (8 bloques, valores hasta 9) y 61 de 100.000 (14
+  bloques, valores hasta 30). Todas en el borde izquierdo y en el primer barrido, con la forma `<2>^2 S <0> S <46> …`
+  (o `<35>`). Ninguna para.
+- Estructura de las etapas reales (observada): rachas de bloques 4^k − 2 (2, 14, 62, 254, …) con bloques sueltos entre
+  ellas. **Esto ya lo describe el otro equipo** en su README ("The blocks settle on the values 4^k − 2"). Lo nuevo aquí
+  es solo la medida de las etapas y que la clase K, sin más estructura, no es cerrada.
+
+**Defectos en la corrida real (calculado, 4.318 millones de registros).** Hay hasta 8 defectos a la vez; 3 o más hasta
+el registro 4.173.861.216. Bloque x = 1 justo antes del defecto activo con separador `0` o `1`: 60 registros.
+
+## Por qué se para otra vez (inferencia)
+
+Las fases 9 a 12 probaron tres invariantes de forma más: no hay `<1> S` (H6), no hay `<1>` antes de un separador
+congelado (U) y la clase de etapas K (H8'). Ninguna es cerrada, y caen por la misma razón que H1 a H3: se sale de la
+clase cuando la zona se agota en el mismo registro en que un bloque llega a 0. Es una coincidencia de tamaños
+exactos. La corrida real evita esas salidas en todo lo medido, pero para demostrarlo hace falta un invariante que
+lleve la estructura de contador del otro equipo (rachas de 4^k − 2, hasta 8 defectos anidados y bloques sueltos
+arbitrarios). Es un proyecto grande y no se sabe si cierra.

@@ -40,7 +40,7 @@
     {
       "maquina": "3006",
       "comando": "LEAN=/ruta/a/lean bb6/contador3006/verificar.sh /ruta/a/busy-beaver-explorer",
-      "esperado": "8 apartados con ok, ultima linea TODO OK, codigo de salida 0",
+      "esperado": "9 apartados con ok, ultima linea TODO OK, codigo de salida 0",
       "duracion": "55 s medidos con 4 nucleos"
     },
     {
@@ -165,13 +165,62 @@
         "tipo": "de otros",
         "de": "busy-beaver-explorer",
         "texto": "Las cuatro reglas genericas en Lean (record_d1, record_d0, record1_d1, record1_d0), la lectura en registros E, el alcance del paso 431 y las cintas que paran de la gemela 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---."
+      },
+      {
+        "id": "C6",
+        "tipo": "calculado",
+        "de": "MAR",
+        "texto": "En la corrida real, el patron <1> 0 <x> [d] (defecto activo tras el bloque derecho de un 0 congelado con un 1 a la izquierda) solo aparece en los registros 395, 399 y 400.",
+        "comprobar": "Verificador, apartado 9 (3·10^6 eventos). Completo: macro peligro 200000000 (4.458 millones de registros).",
+        "refuta": "Otra lista de registros."
+      },
+      {
+        "id": "C7",
+        "tipo": "calculado",
+        "de": "MAR",
+        "texto": "La corrida real pasa por 23,5 millones de etapas (sin defecto activo) y ninguna tiene un bloque < 2.",
+        "comprobar": "macro etapas real 30000000; la salida esta en resultados/etapas_real.txt.",
+        "limite": "La cinta entera solo se miro en 25 etapas; en las demas, los 12 primeros nodos."
+      },
+      {
+        "id": "C8",
+        "tipo": "calculado",
+        "de": "MAR",
+        "texto": "Tres invariantes de forma mas no son cerrados: no hay <1> S, no hay <1> antes de un separador congelado, y etapas con bloques >= 2. Ninguna salida para.",
+        "reproducir": [
+          "macro sin1s 2 1000000 10 8 300 0 4",
+          "PAT=1 macro sin1s 2 1000000 10 8 300 0 4",
+          "macro etapas azar 1 300000 8 9 400"
+        ],
+        "esperado": [
+          "crean A 545, paran 0",
+          "crean A 323058, paran 0",
+          "salen de K 352, paran 0"
+        ]
+      },
+      {
+        "id": "O4",
+        "tipo": "observado",
+        "de": "busy-beaver-explorer",
+        "texto": "Las etapas reales son rachas de bloques 4^k − 2 con bloques sueltos entre ellas. Lo describe el README del otro equipo; aqui solo se midio."
+      },
+      {
+        "id": "I2",
+        "tipo": "inferencia",
+        "de": "MAR",
+        "texto": "Las fases 9 a 12 caen por la misma razon que H1 a H3: salir de la clase depende de que la zona se agote justo cuando un bloque llega a 0. Un invariante util tendria que llevar la estructura de contador completa."
       }
     ],
     "hipotesis": {
       "H1 la forma general no para": "refutada por P1",
       "H2 la corrida real nunca congela un 1": "refutada por C4",
       "H3 los cambios de fase se acaban": "sin apoyo segun C5; la fase no se midio registro a registro",
-      "H4 con bloques >= 2 no para": "abierta"
+      "H4 con bloques >= 2 no para": "abierta",
+      "H5 la corrida real no tiene <1> S": "sin contraejemplo en 4.458 millones de registros",
+      "H6 no tener <1> S es cerrado": "refutada (C8)",
+      "H7 el patron peligroso solo sale al principio": "sin contraejemplo (C6)",
+      "H8 etapas reales con bloques >= 2": "sin contraejemplo (C7)",
+      "H8' la clase K es cerrada": "refutada (C8)"
     },
     "correcciones": [
       "El patron de parada se leyo mal al principio; el correcto es el de C3.",

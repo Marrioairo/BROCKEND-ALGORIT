@@ -39,6 +39,17 @@ y eso depende de los tamaños exactos, no de la forma de la cinta. Un invariante
 restos, no ve esas igualdades. Haría falta conocer la aritmética de la órbita real, y no se ha encontrado una ley
 para ella. No es una prueba de que no exista: H4 sigue abierta y es el mejor punto para continuar.
 
+## Fases 8 a 12: el punto abierto (H4)
+
+- **Calculado.** El patrón `<1> 0 <x> [d]`, del que sale el principio de la parada, aparece en la corrida real solo
+  en los registros 395, 399 y 400 (4.458 millones de registros).
+- **Calculado.** Las 23,5 millones de etapas reales (sin defecto activo) tienen todos sus bloques >= 2.
+- **Calculado.** Tres invariantes de forma más no son cerrados: no hay `<1> S`, no hay `<1>` antes de un separador
+  congelado, y etapas con bloques >= 2. En ningún caso la salida para.
+- **De otros.** Las etapas son rachas de bloques 4^k − 2; esto ya lo describe el README del otro equipo.
+- **Inferencia.** Caen por la misma razón que H1 a H3. Un invariante útil tendría que llevar la estructura de contador
+  completa. H4 sigue abierta.
+
 ## Comprobar
 
 ```sh
