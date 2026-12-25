@@ -345,3 +345,50 @@ más afinado. Una prueba de que la 3006 no para necesitaría:
 (A) es local con una cola libre a la derecha y parece abordable en Lean con sus reglas locales, que valen para la
 3006 al renombrar. (B) sigue siendo global: es el mismo tipo de invariante que falló en las fases 9 a 12, aunque ahora
 sobre un objeto más concreto.
+
+## Fase 14: pieza (A), el trío de unos junto al defecto activo (25 dic 2026)
+
+**De dónde sale (del otro equipo).** El README de la gemela 75404 dice que una parada necesita tres cursores `1`
+juntos con un cursor `0` llegando a su derecha, y una sola copia de `a` delante del cursor varado. Con `a^2` o más,
+dicen que la llegada no para, pero solo lo comprobaron con números (`haltq.py sizes 30`). Su Lean tiene las
+condiciones suficientes de parada (`tohalt`, `triple_halts`, `esc_halts`), no esa dirección.
+
+**Enunciado (A), escrito antes del cálculo.** La señal llega al defecto activo `0` con cuatro unos a su izquierda:
+`V 0 1 1 1 1 0 0 A> 1 (10)^(Y+2) 1 R`, la forma de `to_turn` de Macro.lean. Si V termina en `<k+2>` (dos copias o más),
+esa llegada no para la máquina y `D` sale por la derecha. L, lo que hay a la izquierda de V, es una caja negra: al
+recibir la señal estándar `A> 1 (10)^P 1 W`, la devuelve como `D> W`. Eso es lo que hacen `turn0'`, `turn1'` y
+`dpass` con `dunit'`.
+
+**Qué lo refuta.** Una cinta con `<k+2> 0 1 1 1 <1> [0]` que pare en ese registro en el simulador directo.
+
+**Controles.**
+- `symtm.prove` reproduce su `turn0` (2Y+16 pasos) y rechaza una regla falsa (`TouchContext`).
+- Contraste: con una sola copia detrás de `S`, o en el borde, tiene que parar, como dice el otro equipo.
+- Cada teorema se compara con el simulador directo en 400 cintas concretas, con defectos `0` y `1` a la izquierda.
+- Lean tiene que rechazar el archivo con un paso de más (`TrioMal.lean`).
+
+**Resultado (demostrado en Lean, `lean/Trio.lean`, escrito por `py/gen_trio.py`).** Solo usa `propext` y `Quot.sound`.
+- `trio_dos_copias` (para todo k, Y, L, R): `L <k+2> 0 1 1 1 <1> [0]`. La señal sale a L (2k+27 pasos), L la
+  devuelve (h1), `D` manda otra señal estándar (10 pasos), L la devuelve (h2) y `D` sale por la derecha (2Y+5). No para.
+- `trio_una_copia`: `L S <1> 0 1 1 1 <1> [0]`. Con las mismas dos devoluciones de L, la máquina para.
+- `trio_borde_para`: `0^inf <1> 0 1 1 1 <1> [0]` para, para todo Y y R, sin hipótesis. Es el análogo en la 3006 de su
+  `tohalt` (gemela).
+- `trio1_tras0` y `trio1_tras1`: `L <j+2> 0 <1> 0 1 1 1 <1> [0]` y `L <j+2> 1 <1> ...`. `D` sale por la derecha,
+  sin hipótesis.
+
+**Control con datos (calculado, `py/ctl_trio.py`).** En 400 cintas por caso: dos copias 400/400 llegan al registro
+siguiente; una copia detrás de `S` para 400/400; borde para 400/400; detrás de `<j+2> 0` y de `<j+2> 1`, 400/400 llegan.
+El registro en el que para `forma_general_para` es `<1> 0 1 1 1 <1> [0] <46> S <93> S <182>`, con el borde a la
+izquierda: es el caso `trio_borde_para`.
+
+**Observación (calculada, `py/arbol_eventos.py`, `resultados/arbol_eventos_15.txt`).** El árbol simbólico de las
+llegadas a un defecto `0` (zona de dos bloques o más, ventanas de hasta 15 fichas, L y R arbitrarios) tiene 90 hojas que
+paran. Las 90 tienen cuatro unos seguidos y una sola copia `<1> 0 1 1 1 1 0` (o seis unos) junto al defecto. Las
+demás hojas no paran o siguen abiertas: 8.765 llegan al límite de profundidad. No es una demostración de que no haya
+otras paradas.
+
+**Lo que esto cambia en el plan.** (A) está hecho, con hipótesis explícitas sobre L. Para decidir la máquina falta (B),
+que es global: en la corrida desde cinta vacía, delante de cada trío hay dos copias o más. Lo observado es `<2>` o
+`<14>` en la gemela, hasta 10^5000 con saltos no demostrados. Es el mismo punto que el otro equipo deja abierto
+("the global schedule"). (B) choca con el mismo obstáculo que las fases 8 a 12: hace falta un invariante de la
+corrida real que sea cerrado.

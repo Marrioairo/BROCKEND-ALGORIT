@@ -60,6 +60,20 @@ para ella. No es una prueba de que no exista: H4 sigue abierta y es el mejor pun
 - **Inferencia.** La prueba quedaría en dos piezas. (A), local: un trío con dos copias o más a la izquierda nunca
   para. (B), global: en la corrida nunca hay una sola copia a la izquierda de un cursor varado.
 
+## Fase 14: pieza (A) en Lean
+
+- **Demostrado** (`lean/Trio.lean`, generado por `py/gen_trio.py` con `bbtools.symtm` del otro equipo; solo
+  `propext` y `Quot.sound`):
+  - `trio_dos_copias`: con `L <k+2> 0 1 1 1 <1> [0]` (para todo k, Y, L, R), si L devuelve las dos señales estándar
+    que recibe, `D` sale por la derecha. La llegada no para.
+  - `trio_una_copia`: con `L S <1> 0 1 1 1 <1> [0]` y las mismas dos devoluciones, para.
+  - `trio_borde_para`: `0^inf <1> 0 1 1 1 <1> [0]` para (análogo de su `tohalt` en la gemela).
+  - `trio1_tras0`, `trio1_tras1`: con `<j+2> 0` o `<j+2> 1` delante de `<1>`, no para.
+- **Calculado.** Simulador directo, 400 cintas por caso: los cinco resultados se cumplen (`py/ctl_trio.py`).
+- **Observado.** En el árbol simbólico de llegadas (hasta 15 fichas), las 90 hojas que paran tienen el patrón de una
+  copia (`py/arbol_eventos.py`).
+- **Abierto.** (B): que en la corrida real delante de cada trío haya siempre dos copias o más.
+
 ## Comprobar
 
 ```sh

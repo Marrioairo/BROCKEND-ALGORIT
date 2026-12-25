@@ -1,6 +1,6 @@
 {
   "titulo": "Comprobacion independiente: maquinas 3006 y 122751 de BB(6)",
-  "fecha": "2026-12-24",
+  "fecha": "2026-12-25",
   "autor": "MAR (TecNM)",
   "conclusion": "Ninguna de las dos maquinas esta decidida. Hay resultados parciales verificados y una explicacion de por que se paro en cada una.",
   "tarea_para_el_agente": [
@@ -40,7 +40,7 @@
     {
       "maquina": "3006",
       "comando": "LEAN=/ruta/a/lean bb6/contador3006/verificar.sh /ruta/a/busy-beaver-explorer",
-      "esperado": "9 apartados con ok, ultima linea TODO OK, codigo de salida 0",
+      "esperado": "10 apartados con ok, ultima linea TODO OK, codigo de salida 0",
       "duracion": "55 s medidos con 4 nucleos"
     },
     {
@@ -237,6 +237,38 @@
         "tipo": "inferencia",
         "de": "MAR",
         "texto": "Una prueba quedaria en dos piezas: (A) un trio con dos copias o mas a la izquierda nunca para (local, abordable en Lean con las reglas de la gemela renombradas); (B) en la corrida real nunca hay una sola copia a la izquierda de un cursor varado (global, sin resolver)."
+      },
+      {
+        "id": "P2",
+        "tipo": "demostrado",
+        "de": "MAR",
+        "texto": "trio_dos_copias (lean/Trio.lean): para todo k, Y, L, R, desde L <k+2> 0 1 1 1 <1> 0 A> 1 (10)^(Y+2) 1 R, si L devuelve las dos senales estandar que recibe (hipotesis h1, h2), D llega a R en (2k+27) + n1 + 10 + n2 + (2Y+5) pasos: la maquina no para en esa llegada.",
+        "comprobar": "Verificador, apartados 7, 8 y 10.",
+        "limite": "Condicional a h1 y h2. No dice que en la corrida real delante de cada trio haya dos copias (eso es la pieza B, abierta)."
+      },
+      {
+        "id": "P3",
+        "tipo": "demostrado",
+        "de": "MAR",
+        "texto": "trio_una_copia: con L S <1> 0 1 1 1 <1> 0 A> ... y las mismas dos devoluciones de L, la maquina para. trio_borde_para: 0^inf <1> 0 1 1 1 <1> 0 A> 1 (10)^(Y+2) 1 R para, para todo Y y R. trio1_tras0, trio1_tras1: con <j+2> 0 o <j+2> 1 delante de <1>, D llega a R.",
+        "comprobar": "Verificador, apartados 7, 8 y 10.",
+        "nota": "trio_borde_para es el analogo en la 3006 de tohalt del otro equipo (gemela 75404)."
+      },
+      {
+        "id": "C11",
+        "tipo": "calculado",
+        "de": "MAR",
+        "texto": "Simulador directo, 400 cintas por caso (py/ctl_trio.py): dos copias, y detras de <j+2> 0 o <j+2> 1, siempre llegan al registro siguiente; una copia detras de S, y en el borde, siempre paran.",
+        "comprobar": "Verificador, apartado 10.",
+        "refuta": "Un caso con otro resultado."
+      },
+      {
+        "id": "O5",
+        "tipo": "observado",
+        "de": "MAR",
+        "texto": "Arbol simbolico de llegadas a un defecto 0 (zona de 2 bloques o mas, ventanas de hasta 15 fichas): 90 hojas paran y todas tienen cuatro unos seguidos con una sola copia <1> 0 1 1 1 1 0 (o seis unos) junto al defecto; 8765 hojas quedan abiertas en el limite de profundidad.",
+        "comprobar": "python3 -I py/arbol_eventos.py /ruta/extraida 15 --entra; salida en resultados/arbol_eventos_15.txt (unos 15 s).",
+        "limite": "No excluye otras paradas fuera de la profundidad 15."
       }
     ],
     "hipotesis": {
