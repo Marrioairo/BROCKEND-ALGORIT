@@ -1,0 +1,8 @@
+  0 obj=39000 phi=65.8 min_phi_j=54.4 k=56 t=14 d=88 | phi mediana=65.7 max=73.3 altos=0 ileg=0 de 400
+  1 obj=55000 phi=66.5 min_phi_j=55.4 k=57 t=6 d=76 | phi mediana=66.5 max=72.1 altos=0 ileg=0 de 400
+  2 obj=32000 phi=66.5 min_phi_j=56.4 k=58 t=18 d=95 | phi mediana=66.5 max=73.4 altos=0 ileg=0 de 400
+  3 obj=31000 phi=73.1 min_phi_j=57.4 k=59 t=22 d=108 | phi mediana=71.6 max=75.7 altos=0 ileg=0 de 400
+  4 obj=29000 phi=78.8 min_phi_j=58.4 k=60 t=26 d=120 | phi mediana=78.3 max=80.8 altos=0 ileg=14 de 400
+  5 obj=30500 phi=86.0 min_phi_j=59.4 k=61 t=29 d=132 | phi mediana=84.0 max=91.2 altos=0 ileg=0 de 400
+  6 obj=23000 phi=91.9 min_phi_j=60.4 k=62 t=36 d=149 | phi mediana=91.2 max=97.1 altos=0 ileg=0 de 400
+  7 obj=9000 phi=93.3 min_phi_j=61.4 k=63 t=44 d=163 | phi mediana=93.4 max=99.6 altos=0 ileg=0 de 400

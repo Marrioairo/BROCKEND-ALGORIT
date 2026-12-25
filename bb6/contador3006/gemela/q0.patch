@@ -1,0 +1,29 @@
+--- a/fsim.go
++++ b/fsim.go
+@@ -215,8 +215,16 @@
+ 	nunpack     int64
+ }
+ 
++// q0: estado inicial (cambio de MAR para correr la 3006, que es esta tabla arrancada en D); por defecto A
++func q0() int {
++	if v := os.Getenv("Q0"); v != "" {
++		return int(v[0] - 'A')
++	}
++	return sA
++}
++
+ func NewSim() *Sim {
+-	return &Sim{s: sA, steps: bi(0), sigids: map[[2]uint64]int{}, nojumpUntil: -1, accel: true, bulk: true, pack: true, runrule: true, visits: bi(0)}
++	return &Sim{s: q0(), steps: bi(0), sigids: map[[2]uint64]int{}, nojumpUntil: -1, accel: true, bulk: true, pack: true, runrule: true, visits: bi(0)}
+ }
+ func (m *Sim) topL() *Item {
+ 	if len(m.L) == 0 {
+@@ -1605,7 +1613,7 @@
+ 		a.accel, a.bulk, a.pack, a.runrule = false, false, false, false
+ 		tape := make([]byte, 1<<16)
+ 		off := 1 << 15
+-		pos, st := off, sA
++		pos, st := off, q0()
+ 		var ns int64
+ 		var ncmp int64
+ 		for a.steps.Cmp(limit) < 0 {

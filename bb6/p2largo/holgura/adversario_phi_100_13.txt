@@ -1,0 +1,12 @@
+  0 phi=182.3 min_phi_j=114.4 k=116 t=8 d=195 | phi mediana=182.3 max=189.7 altos=0 ileg=0 de 400
+  1 phi=182.3 min_phi_j=115.4 k=117 t=8 d=195 | phi mediana=182.3 max=191.8 altos=0 ileg=0 de 400
+  2 phi=183.3 min_phi_j=116.4 k=118 t=8 d=196 | phi mediana=183.3 max=189.7 altos=0 ileg=0 de 400
+  3 phi=184.3 min_phi_j=117.4 k=119 t=8 d=197 | phi mediana=184.3 max=190.3 altos=0 ileg=0 de 400
+  4 phi=189.5 min_phi_j=118.4 k=120 t=6 d=199 | phi mediana=189.5 max=193.6 altos=0 ileg=0 de 400
+  5 phi=190.5 min_phi_j=119.4 k=121 t=6 d=200 | phi mediana=190.5 max=196.8 altos=0 ileg=0 de 400
+  6 phi=191.5 min_phi_j=120.4 k=122 t=6 d=201 | phi mediana=191.5 max=196.3 altos=0 ileg=0 de 400
+  7 phi=191.5 min_phi_j=121.4 k=123 t=6 d=201 | phi mediana=191.5 max=201.2 altos=0 ileg=0 de 400
+  8 phi=192.5 min_phi_j=122.4 k=124 t=6 d=202 | phi mediana=192.5 max=200.2 altos=0 ileg=0 de 400
+  9 phi=193.5 min_phi_j=123.4 k=125 t=6 d=203 | phi mediana=193.5 max=203.7 altos=0 ileg=0 de 400
+ 10 phi=193.5 min_phi_j=124.4 k=126 t=6 d=203 | phi mediana=193.5 max=209.0 altos=0 ileg=0 de 400
+ 11 phi=193.5 min_phi_j=125.4 k=127 t=6 d=203 | phi mediana=193.5 max=197.3 altos=0 ileg=0 de 400

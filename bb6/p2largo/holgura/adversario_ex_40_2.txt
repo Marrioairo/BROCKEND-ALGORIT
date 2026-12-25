@@ -1,0 +1,13 @@
+  0 ex=30 min=25 k=56 t=12 d=89 | ex mediana=53 max=59 altos=0 ileg=0 de 300
+  1 ex=6 min=4 k=57 t=21 d=109 | ex mediana=31 max=34 altos=0 ileg=0 de 300
+  2 ex=6 min=5 k=58 t=24 d=121 | ex mediana=20 max=21 altos=0 ileg=0 de 300
+  3 ex=-1 min=-6 k=59 t=28 d=133 | ex mediana=17 max=17 altos=0 ileg=0 de 300
+  4 ex=-1 min=-3 k=60 t=30 d=144 | ex mediana=10 max=10 altos=0 ileg=0 de 300
+  5 ex=-16 min=-19 k=61 t=37 d=162 | ex mediana=10 max=10 altos=0 ileg=0 de 300
+  6 ex=-37 min=-43 k=62 t=46 d=181 | ex mediana=-5 max=-5 altos=0 ileg=0 de 300
+  7 ex=-21 min=-24 k=63 t=42 d=181 | ex mediana=6 max=6 altos=0 ileg=0 de 300
+  8 ex=-27 min=-32 k=64 t=46 d=196 | ex mediana=-11 max=-11 altos=0 ileg=0 de 300
+  9 ex=-36 min=-40 k=65 t=51 d=210 | ex mediana=-16 max=-14 altos=0 ileg=0 de 300
+ 10 ex=-32 min=-33 k=66 t=52 d=217 | ex mediana=-22 max=-22 altos=0 ileg=0 de 300
+ 11 ex=-44 min=-46 k=67 t=58 d=233 | ex mediana=-21 max=-21 altos=0 ileg=0 de 300
+ 12 ex=-44 min=-48 k=68 t=60 d=242 | ex mediana=-33 max=-32 altos=0 ileg=0 de 300

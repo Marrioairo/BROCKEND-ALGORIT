@@ -1,0 +1,14 @@
+  1057  cadena previa no se lee
+   127  cadena siguiente no se lee
+  1309  sin bloques en la prediccion
+  1309  tipo brkD
+palabra del motor, primer token: resultado
+   ('0', '-') {'NO cumple': 1}
+   ('000', '0') {'cumple': 42}
+   ('000', '1') {'cumple': 37}
+   ('000', '2') {'cumple': 77}
+   ('000', 'x') {'cumple': 316}
+   ('010', '0') {'cumple': 91}
+   ('010', '1') {'cumple': 68}
+   ('010', '2') {'cumple': 113}
+   ('010', 'x') {'cumple': 564}

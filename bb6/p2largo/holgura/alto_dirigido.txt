@@ -1,0 +1,4 @@
+FIN 1 arranques 28416 con impar 0 altos 0 | P2 por desborde (pares/impares): 0/0 626/0 1803/0 2517/0 2766/0 3042/0 0/0 0/0 0/0 0/0 0/0 0/0
+FIN 2 arranques 12032 con impar 0 altos 0 | P2 por desborde (pares/impares): 0/0 290/0 1089/0 1128/0 1161/0 1385/0 0/0 0/0 0/0 0/0 0/0 0/0
+FIN 3 arranques 13312 con impar 0 altos 0 | P2 por desborde (pares/impares): 0/0 303/0 1385/0 1525/0 1469/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0
+FIN 4 arranques 6144 con impar 1 altos 0 | P2 por desborde (pares/impares): 0/0 127/0 749/1 760/0 662/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0

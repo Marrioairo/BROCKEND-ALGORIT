@@ -1,0 +1,26 @@
+--- run.py	2026-12-24 13:01:22.000000000 +0000
++++ run_pre.py	2026-12-24 13:23:25.558931127 +0000
+@@ -1,7 +1,8 @@
+ import sys, time
+ from driver import *
+ from collections import Counter
+-import os
++import os, copy
++MBACK=int(os.environ.get('MBACK','200'))
+ DEBUG = os.environ.get('BJDEBUG')
+ PARAMS = [(a, b, wL, wR) for a in (1, 2, 3, 4) for b in (1, 2, 3, 4, 5, 6, 7) for wL, wR in ((12, 12), (24, 24), ('c', 'c'))]
+ def norm(tape):
+@@ -80,6 +81,13 @@
+             for (te, pe, ctx) in tape.e1log: print('E1 t=%d fromleft=%d %s' % (te, pe, ctx), file=out)
+             tape.e1log = []
+             print('JE1 %d' % best['e1'], file=out)
++            if best['T'] > MBACK + 10:
++                try: j2 = try_jump(tape, h, *bp, best['T'] - MBACK)
++                except Anom: j2 = None
++                if j2 and j2['T'] == best['T'] - MBACK:
++                    tp2 = copy.deepcopy(tape); apply(tp2, j2); lo2, st2 = norm(tp2)
++                    print('P %d %d %d %s %d %s %d' % (tp2.t, lo2, tp2.pos, 'ABCDEF'[tp2.st], tp2.e1, st2, h), file=out, flush=True)
++                else: print('PFAIL', file=out, flush=True)
+             apply(tape, best); njump += 1; lastP = bp; laststeps = best['steps']
+             print('J %d t=%d (%s) +%s hub=%d params=%s e1=%d lo=%d hi=%d %.1fs' % (njump, tape.t, sci(tape.t), sci(best['steps']), h, bp, tape.e1, tape.lo(), tape.hi(), time.time()-t0), file=out, flush=True)
+             lo, st = norm(tape); print('T %d %d %d %s %d %s' % (tape.t, lo, tape.pos, 'ABCDEF'[tape.st], tape.e1, st), file=out, flush=True)

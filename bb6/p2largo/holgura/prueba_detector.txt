@@ -1,0 +1,6 @@
+cintas iguales 300 de 300, P2 impares en total 0
+ventana impar conocida: python 1, C 1
+la misma con digito 0: python 0, C 0
+alto conocido k=1: python 34, C: alto en 34, desbordes 1, impares 0
+alto conocido k=3: python 58, C: alto en 58, desbordes 1, impares 0
+alto conocido k=8: python 118, C: alto en 118, desbordes 1, impares 0

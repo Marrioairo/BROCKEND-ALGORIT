@@ -1,0 +1,32 @@
+contextos.txt.gz : fotos 403 casc sin resultado 0
+contextos_inicio_real.txt.gz : fotos 486 casc sin resultado 0
+  foto 1: k=55 t=13 densa=True casc=brk
+  foto 2: k=55 t=24 densa=False casc=abs
+  foto 3: k=57 t=27 densa=False casc=brk
+  foto 4: k=57 t=32 densa=False casc=abs
+  foto 5: k=59 t=37 densa=False casc=abs
+  foto 6: k=59 t=41 densa=False casc=brk
+  foto 7: k=61 t=51 densa=False casc=abs
+fotos_adversario_1.txt : fotos 7 casc sin resultado 0
+  foto 1: k=55 t=12 densa=True casc=brk
+  foto 2: k=55 t=23 densa=False casc=abs
+  foto 3: k=57 t=26 densa=False casc=abs
+  foto 4: k=57 t=30 densa=False casc=abs
+  foto 5: k=59 t=32 densa=False casc=brk
+fotos_adversario_2.txt : fotos 5 casc sin resultado 0
+  foto 1: k=55 t=11 densa=True casc=brk
+  foto 2: k=55 t=20 densa=False casc=abs
+  foto 3: k=57 t=23 densa=False casc=abs
+  foto 4: k=57 t=27 densa=False casc=abs
+  foto 5: k=59 t=25 densa=False casc=abs
+  foto 6: k=59 t=30 densa=False casc=abs
+  foto 7: k=61 t=33 densa=False casc=abs
+  foto 8: k=61 t=39 densa=False casc=abs
+fotos_adversario_3.txt : fotos 8 casc sin resultado 0
+  foto 1: k=55 t=14 densa=True casc=abs
+  foto 2: k=55 t=19 densa=True casc=brk
+  foto 3: k=57 t=25 densa=False casc=abs
+  foto 4: k=57 t=34 densa=False casc=abs
+  foto 5: k=59 t=32 densa=False casc=abs
+  foto 6: k=59 t=35 densa=False casc=abs
+fotos_adversario_4.txt : fotos 6 casc sin resultado 0

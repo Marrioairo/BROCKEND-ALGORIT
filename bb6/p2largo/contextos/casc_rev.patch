@@ -1,0 +1,10 @@
+--- casc.py	2026-12-24 13:01:22.000000000 +0000
++++ casc_rev.py	2026-12-24 13:45:09.940279837 +0000
+@@ -182,6 +182,7 @@
+         res['%s: casc result, m and tape %s' % (' '.join(want), 'match' if ok else 'DIFFER')] += 1
+         res['k >= 4 * (number of 110) + 2' if marg >= 0 else 'k < 4 * (number of 110) + 2'] += 1
+         if worst is None or marg < worst[0]: worst = (marg, li, k, nT)
++        print('OV', li, k, nT, marg, ''.join('T' if x[0]=='t1' else ('1' if x[1] else '0') for x in rs[::-1]), file=sys.stderr)
+     for x, v in sorted(res.items()): print('%6d  %s' % (v, x))
+     print('smallest k - (4 * (number of 110) + 2): %d (overflow %d, k = %d, %d multipliers)' % worst)
+ 

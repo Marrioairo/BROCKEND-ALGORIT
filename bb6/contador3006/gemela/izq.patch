@@ -1,0 +1,16 @@
+--- a/fsim.go	2026-12-25 12:32:39.737989299 +0000
++++ b/fsim.go	2026-12-25 12:32:39.740072414 +0000
+@@ -1786,6 +1786,13 @@
+ 				c := ctx(L, i, 4)
+ 				if strings.Contains(c, "0 a 1 1 a") {
+ 					nmidhop++
++					{
++						izq := []string{}
++						for _, x := range L[:i] {
++							izq = append(izq, itemStr(x))
++						}
++						fmt.Printf("IZQ #%d steps~1e%d i=%d | %s\n", nbirth, digits(m.steps)-1, i, strings.Join(izq, " "))
++					}
+ 					fmt.Printf("BIRTH mid-hop #%d steps~1e%d pending=%v | %s\n", nbirth, digits(m.steps)-1, m.pending != nil, c)
+ 				} else {
+ 					nother++

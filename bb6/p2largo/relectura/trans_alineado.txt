@@ -1,0 +1,34 @@
+## respuesta D fase a {'MOTOR': 5}
+    0                                           MOTOR     ('j/t16f', 't3', 'palabra token', 'resto -')
+    2                                           MOTOR     ('t2t', 't3', 'palabra 000', 'resto 0')
+    x                                           MOTOR     ('t2t', 't3', 'palabra 000', 'resto 10')
+    1 D>B C>D                                   MOTOR     ('t0f/t2f', 't3', 'palabra token', 'resto -')
+    $ D>B C>D                                   MOTOR     ('t2t', 't3', 'palabra 010', 'resto 1$')
+## respuesta D fase b {'MOTOR': 5}
+    0                                           MOTOR     ('t0f/t2t', 't3', 'palabra token', 'resto -')
+    2                                           MOTOR     ('t2t', 't3', 'palabra 000', 'resto 0')
+    x                                           MOTOR     ('t2t', 't3', 'palabra 000', 'resto 10')
+    1 D>B C>D                                   MOTOR     ('t0f/t2f', 't3', 'palabra token', 'resto -')
+    $ D>B C>D                                   MOTOR     ('t2t', 't3', 'palabra 010', 'resto 1$')
+## respuesta D fase c {'B': 3}
+    [t6f]                                       B         ('t1/t2f', 't3')
+    [t6t]                                       B         ('t1/t2t', 't3')
+    [t7]                                        B         ('t1/t5', 't2')
+## respuesta F fase a {'MOTOR': 1}
+    D>C A>C                                     MOTOR     ('t4f', 't2', 'palabra token', 'resto -')
+## respuesta F fase b {'MOTOR': 5}
+    D>C A>C D>C A>C A>C 0                       MOTOR     ('t0f/t5', 't2', 'palabra token', 'resto -')
+    D>C A>C D>C A>C A>C 2                       MOTOR     ('t5', 't2', 'palabra 000', 'resto 0')
+    D>C A>C D>C A>C A>C x                       MOTOR     ('t5', 't2', 'palabra 000', 'resto 10')
+   >C A>C D>C A>C A>C $ D>C A>C A>C D>C A>C A>C MOTOR     ('t5', 't2', 'palabra 010', 'resto 1$')
+## respuesta F fase c {'MOTOR': 1}
+                                                MOTOR     ('j', 't2', 'palabra token', 'resto -')
+## respuesta C fase a {'MOTOR': 1}
+    A>C A>C                                     MOTOR     ('t4f', 't2', 'palabra token', 'resto -')
+## respuesta C fase b {'MOTOR': 5}
+    A>C A>C D>C A>C A>C 0                       MOTOR     ('t0f/t5', 't2', 'palabra token', 'resto -')
+    A>C A>C D>C A>C A>C 2                       MOTOR     ('t5', 't2', 'palabra 000', 'resto 0')
+    A>C A>C D>C A>C A>C x                       MOTOR     ('t5', 't2', 'palabra 000', 'resto 10')
+   >C A>C D>C A>C A>C $ D>C A>C A>C D>C A>C A>C MOTOR     ('t5', 't2', 'palabra 010', 'resto 1$')
+## respuesta C fase c {'MOTOR': 1}
+    A>C                                         MOTOR     ('t4f', 't2', 'palabra token', 'resto -')
