@@ -392,3 +392,9 @@ que es global: en la corrida desde cinta vacía, delante de cada trío hay dos c
 `<14>` en la gemela, hasta 10^5000 con saltos no demostrados. Es el mismo punto que el otro equipo deja abierto
 ("the global schedule"). (B) choca con el mismo obstáculo que las fases 8 a 12: hace falta un invariante de la
 corrida real que sea cerrado.
+
+## Cierre (25 dic 2026)
+
+MAR decidió cerrar la 3006 sin decidir. Queda (A) demostrado en Lean, condicional a que L devuelva las señales
+(fase 14). (B), que delante de cada trío haya siempre dos copias o más en la corrida real, queda abierta. Choca con el
+mismo obstáculo que H1, H4, H6 y H8': ninguna clase de cintas probada resultó cerrada. Nada se envió al otro equipo.

@@ -2,7 +2,7 @@
   "titulo": "Comprobacion independiente: maquinas 3006 y 122751 de BB(6)",
   "fecha": "2026-12-25",
   "autor": "MAR (TecNM)",
-  "conclusion": "Ninguna de las dos maquinas esta decidida. Hay resultados parciales verificados y una explicacion de por que se paro en cada una.",
+  "conclusion": "Ninguna de las dos maquinas esta decidida. Hay resultados parciales verificados y una explicacion de por que se paro en cada una. Cierre de la 3006 (25 dic 2026): sin decidir; pieza (A) demostrada en Lean con hipotesis sobre L (P2, P3); pieza (B), global, abierta.",
   "tarea_para_el_agente": [
     "Intenta refutar cada afirmacion; no des nada por bueno porque este escrito aqui.",
     "Ejecuta los dos verificadores desde un clon limpio.",

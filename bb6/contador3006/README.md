@@ -74,6 +74,11 @@ para ella. No es una prueba de que no exista: H4 sigue abierta y es el mejor pun
   copia (`py/arbol_eventos.py`).
 - **Abierto.** (B): que en la corrida real delante de cada trío haya siempre dos copias o más.
 
+## Cierre (25 dic 2026)
+
+Cerrada sin decidir, por decisión de MAR. Resultado: la pieza (A) en Lean, nivel "medio" del traspaso. Abierta: la
+pieza (B), global. Nada se envió al otro equipo.
+
 ## Comprobar
 
 ```sh
