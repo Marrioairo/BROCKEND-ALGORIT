@@ -383,7 +383,8 @@ izquierda: es el caso `trio_borde_para`.
 
 **Observación (calculada, `py/arbol_eventos.py`, `resultados/arbol_eventos_15.txt`).** El árbol simbólico de las
 llegadas a un defecto `0` (zona de dos bloques o más, ventanas de hasta 15 fichas, L y R arbitrarios) tiene 90 hojas que
-paran. Las 90 tienen cuatro unos seguidos y una sola copia `<1> 0 1 1 1 1 0` (o seis unos) junto al defecto. Las
+paran. Las 90 tienen cuatro unos seguidos con una sola copia (`<1> 0 1 1 1 1 0`), o seis unos: en 87 junto al defecto
+activo y en 3 más a la izquierda. Las
 demás hojas no paran o siguen abiertas: 8.765 llegan al límite de profundidad. No es una demostración de que no haya
 otras paradas.
 
@@ -398,3 +399,8 @@ corrida real que sea cerrado.
 MAR decidió cerrar la 3006 sin decidir. Queda (A) demostrado en Lean, condicional a que L devuelva las señales
 (fase 14). (B), que delante de cada trío haya siempre dos copias o más en la corrida real, queda abierta. Choca con el
 mismo obstáculo que H1, H4, H6 y H8': ninguna clase de cintas probada resultó cerrada. Nada se envió al otro equipo.
+
+**Qué falta para decidirla.** (1) Quitar las hipótesis h1 y h2: que L siempre devuelva la señal. (2) Que toda parada
+pase por un trío con una sola copia; el árbol deja 8.765 hojas abiertas. (3) La pieza (B). Según el README de la
+gemela, para (B) basta demostrar dónde nacen los tríos (solo en las series `(b a^2)^N` y `(b a^14)^N` del extremo
+izquierdo), sin importar cuándo. La recurrencia exacta del contador es el otro camino que proponen.

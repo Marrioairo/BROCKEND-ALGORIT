@@ -266,7 +266,7 @@
         "id": "O5",
         "tipo": "observado",
         "de": "MAR",
-        "texto": "Arbol simbolico de llegadas a un defecto 0 (zona de 2 bloques o mas, ventanas de hasta 15 fichas): 90 hojas paran y todas tienen cuatro unos seguidos con una sola copia <1> 0 1 1 1 1 0 (o seis unos) junto al defecto; 8765 hojas quedan abiertas en el limite de profundidad.",
+        "texto": "Arbol simbolico de llegadas a un defecto 0 (zona de 2 bloques o mas, ventanas de hasta 15 fichas): 90 hojas paran y todas tienen cuatro unos seguidos con una sola copia (<1> 0 1 1 1 1 0) o seis unos; en 87 junto al defecto activo y en 3 mas a la izquierda. 8765 hojas quedan abiertas en el limite de profundidad.",
         "comprobar": "python3 -I py/arbol_eventos.py /ruta/extraida 15 --entra; salida en resultados/arbol_eventos_15.txt (unos 15 s).",
         "limite": "No excluye otras paradas fuera de la profundidad 15."
       }
