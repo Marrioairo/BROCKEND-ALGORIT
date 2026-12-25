@@ -209,6 +209,34 @@
         "tipo": "inferencia",
         "de": "MAR",
         "texto": "Las fases 9 a 12 caen por la misma razon que H1 a H3: salir de la clase depende de que la zona se agote justo cuando un bloque llega a 0. Un invariante util tendria que llevar la estructura de contador completa."
+      },
+      {
+        "id": "T2",
+        "tipo": "de otros",
+        "de": "busy-beaver-explorer",
+        "texto": "La 3006 es la tabla de la gemela 75404 (1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---) arrancada en su estado D; lo dice su README de la 3006 (lineas 146-149).",
+        "comprobar": "python3 bb6/contador3006/py/renombra.py (con control negativo)."
+      },
+      {
+        "id": "C9",
+        "tipo": "calculado",
+        "de": "MAR, con el simulador del otro equipo",
+        "texto": "Con go/fsim.go de la gemela (suyo, con saltos validados, no demostrados) y el estado inicial D, la 3006 llega a 10^5000 pasos sin parar: 16 trios, todos con b a^2 o b a^14 a la izquierda, y contrafactual 'destroyed' en los 16.",
+        "comprobar": "bb6/contador3006/gemela/correr.sh /ruta/busy-beaver-explorer 5000 (unos 25 min); con 300 cifras tarda alrededor de 1 min y pasa los cuatro controles. Salida: resultados/gemela_q5000.txt.",
+        "limite": "No es prueba: los saltos solo estan validados."
+      },
+      {
+        "id": "C10",
+        "tipo": "calculado",
+        "de": "MAR",
+        "texto": "En la corrida real hay 1111 en las celdas en 4.576.972 de los primeros 2·10^8 pasos; el No1111 de DeepMind es de su codificacion y no excluye la parada.",
+        "comprobar": "c/c1111.c: c1111 200000000 A 0 0"
+      },
+      {
+        "id": "I3",
+        "tipo": "inferencia",
+        "de": "MAR",
+        "texto": "Una prueba quedaria en dos piezas: (A) un trio con dos copias o mas a la izquierda nunca para (local, abordable en Lean con las reglas de la gemela renombradas); (B) en la corrida real nunca hay una sola copia a la izquierda de un cursor varado (global, sin resolver)."
       }
     ],
     "hipotesis": {

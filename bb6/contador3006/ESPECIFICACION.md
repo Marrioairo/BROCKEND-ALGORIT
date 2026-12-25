@@ -288,3 +288,60 @@ clase cuando la zona se agota en el mismo registro en que un bloque llega a 0. E
 exactos. La corrida real evita esas salidas en todo lo medido, pero para demostrarlo hace falta un invariante que
 lleve la estructura de contador del otro equipo (rachas de 4^k − 2, hasta 8 defectos anidados y bloques sueltos
 arbitrarios). Es un proyecto grande y no se sabe si cierra.
+
+## Fase 13: la 3006 con el simulador de la gemela (25 dic 2026)
+
+**Hecho, del otro equipo (su README de la 3006, líneas 146 a 149); comprobado aquí con `py/renombra.py`.** La gemela
+75404, `1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---`, es la misma tabla que la 3006 con los estados renombrados (3006 →
+gemela: A→D, B→E, C→A, D→B, E→C, F→F). La 3006 es la gemela arrancada en su estado D sobre cinta vacía. Ellos vieron
+que no hay configuración común en los primeros 10^7 pasos; aquí, ningún registro E común en los primeros 4·10^8
+(`funde.c`, con control positivo).
+
+**Idea.** El otro equipo tiene para la gemela un simulador exacto acelerado (`go/fsim.go`, suyo). Sus saltos están
+validados, no demostrados, y con él llegaron a 10^7500 pasos. También tienen un análisis de qué "tríos" pueden acabar
+en parada. Como la tabla es la misma, basta con cambiar el estado inicial a D.
+
+**Cambio.** En una copia fuera de su repositorio, el estado inicial pasa a leerse de la variable Q0 (por defecto A). No
+se toca nada más.
+
+**Controles antes de usarlo.**
+1. Con Q0 sin poner, el resultado tiene que ser el mismo que con su programa sin cambiar.
+2. `check0` con Q0=D: su motor contra su simulador celda a celda, en cada visita del extremo derecho.
+3. Con Q0=D, `check1` y `check2`: el llenado en bloque y los saltos contra el motor simple.
+4. Independiente: los pasos de los primeros registros E con Q0=D tienen que ser los de `c/sim.c -e` para la 3006.
+
+**Qué se mide.** Hasta dónde llega sin parar, los nacimientos, los tríos y su contrafactual (`cf`). **Qué refuta.** Un
+HALT confirmado.
+
+**Resultado de la fase 13.** Los cuatro controles pasan (`gemela/correr.sh`):
+1. sin Q0, la salida es igual a la del programa original;
+2. `check0` con Q0=D: 40.969 visitas comparadas celda a celda hasta 10^9 pasos;
+3. `check1` (261.466 comparaciones hasta 1,1·10^13) y `check2` (1.507 comparaciones hasta 10^16, con 27 saltos);
+4. control independiente: de los 408 registros que vuelca su motor, 403 caen en mis registros E de `c/sim.c` (con un
+   paso de diferencia en la cuenta). Los otros 5 (pasos 114, 40.493.607, …) son registros intermedios, con estado D
+   leyendo 0, que mi definición no cuenta; su `check0` sí los compara celda a celda.
+
+**Corrida (calculado con saltos validados, no demostrados).** La 3006 llega a 10^5000 pasos sin parar
+(`resultados/gemela_q5000.txt`): 51.279 nacimientos de cursor, 97 a mitad de un salto de separador, y 16 visitas con
+tres cursores `1 1 1` juntos (el "trío", la forma que hace falta para parar).
+- A la izquierda del trío está siempre `b a^2` (15 veces) o `b a^14` (1 vez), nunca una sola copia `b a`. Según el
+  análisis del otro equipo para la gemela, con dos copias o más el trío no para (comprobado por ellos para colas de
+  hasta 30 bloques, no demostrado).
+- El contrafactual (que el bloque final se agotara justo en esa visita) acaba en "destroyed" las 16 veces.
+- El bloque final tiene entre 617 y unas 2.500 cifras en cada trío: muy lejos de agotarse.
+
+**Por qué la gemela no para el `No1111` de DeepMind (calculado).** En la corrida real hay `1111` en las celdas en
+4.576.972 de los primeros 2·10^8 pasos (`c/c1111.c`). Su invariante habla de su codificación, no de las celdas; como
+dijo el otro equipo, no decide nada.
+
+## Lo que esto cambia en el plan (inferencia)
+
+Las herramientas de la gemela sirven tal cual para la 3006: misma tabla, misma estructura de cola. El problema queda
+más afinado. Una prueba de que la 3006 no para necesitaría:
+- (A) demostrar que un trío con dos copias o más a la izquierda nunca para, para cualquier cola a su derecha (el otro
+  equipo lo tiene comprobado hasta 30 bloques, no demostrado);
+- (B) demostrar que en la corrida real, a la izquierda de un cursor varado, nunca hay una sola copia.
+
+(A) es local con una cola libre a la derecha y parece abordable en Lean con sus reglas locales, que valen para la
+3006 al renombrar. (B) sigue siendo global: es el mismo tipo de invariante que falló en las fases 9 a 12, aunque ahora
+sobre un objeto más concreto.

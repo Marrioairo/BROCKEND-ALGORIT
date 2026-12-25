@@ -50,6 +50,16 @@ para ella. No es una prueba de que no exista: H4 sigue abierta y es el mejor pun
 - **Inferencia.** Caen por la misma razón que H1 a H3. Un invariante útil tendría que llevar la estructura de contador
   completa. H4 sigue abierta.
 
+## Fase 13: la 3006 con las herramientas de la gemela
+
+- **De otros.** La 3006 es la tabla de la gemela 75404 arrancada en otro estado (lo dice su README).
+- **Calculado, con su simulador** (`go/fsim.go`, sus saltos validados, no demostrados; `gemela/correr.sh` lo aplica
+  con un parche de 8 líneas): la 3006 llega a 10^5000 pasos sin parar. Hay 16 tríos `1 1 1`, siempre con dos copias
+  o más a la izquierda (`b a^2` o `b a^14`), y en los 16 el contrafactual acaba sin parada.
+- **Calculado.** El `No1111` de DeepMind no habla de celdas: en la corrida real hay `1111` en millones de pasos.
+- **Inferencia.** La prueba quedaría en dos piezas. (A), local: un trío con dos copias o más a la izquierda nunca
+  para. (B), global: en la corrida nunca hay una sola copia a la izquierda de un cursor varado.
+
 ## Comprobar
 
 ```sh
