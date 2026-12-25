@@ -1,0 +1,154 @@
+{
+  "titulo": "3006 de BB(6): analisis para el chat principal",
+  "fecha": "2026-12-25",
+  "autor": "MAR (TecNM)",
+  "para_que": "Decidir si se reabre la 3006 para un intento acotado a la pieza (B) o si se pasa a otra maquina. Es material para analizar, no una orden de ejecutar nada.",
+  "maquina": {
+    "tabla": "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---",
+    "id_bbchallenge": 3006,
+    "estado": "SIN DECIDIR; cerrada por MAR el 25 dic 2026 con resultado parcial",
+    "gemela": "75404 = 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---; misma tabla renombrada, otro estado inicial (lo documento el otro equipo). Su corrida es distinta: lo medido en una no vale sin mas para la otra."
+  },
+  "notacion": {
+    "3006": "<n> = (10)^n; S = 01100; separadores 0 y 1 = defectos; [0] = defecto activo; L y R = cinta cualquiera",
+    "gemela": "a = 01; b = 00110; cursor = celda suelta 0 o 1; visita = estado B en una celda nueva a la derecha",
+    "trio": "tres cursores 1 juntos con un cursor 0 varado a su izquierda; en la 3006, cuatro unos seguidos: V 0 1 1 1 <1> [0]",
+    "copia": "valor del bloque que hay antes del 0 varado; una sola copia = <1>"
+  },
+  "demostrado_en_lean": [
+    {
+      "id": "trio_dos_copias",
+      "de": "MAR",
+      "dice": "L <k+2> 0 1 1 1 <1> [0] no para en esa llegada, para todo k, Y, L, R",
+      "condicion": "h1 y h2: L devuelve las dos senales que recibe"
+    },
+    {
+      "id": "trio_una_copia",
+      "de": "MAR",
+      "dice": "L S <1> 0 1 1 1 <1> [0] para",
+      "condicion": "las mismas h1 y h2"
+    },
+    {
+      "id": "trio_borde_para",
+      "de": "MAR",
+      "dice": "0^inf <1> 0 1 1 1 <1> [0] para, para todo Y y R",
+      "condicion": "ninguna",
+      "nota": "analogo de tohalt, del otro equipo, en la gemela"
+    },
+    {
+      "id": "trio1_tras0 y trio1_tras1",
+      "de": "MAR",
+      "dice": "con <j+2> 0 o <j+2> 1 delante de <1>, no para en esa llegada",
+      "condicion": "ninguna"
+    },
+    {
+      "id": "forma_general_para",
+      "de": "MAR",
+      "dice": "<1> S <2> 0 <5> S <6> S <10> S <9> S <4> para en el paso 137980: la forma general no excluye la parada",
+      "condicion": "ninguna"
+    },
+    {
+      "id": "reglas locales, tohalt, triple_halts, esc_halts",
+      "de": "otro equipo",
+      "dice": "reglas de la cola y condiciones suficientes de parada, en la gemela"
+    }
+  ],
+  "calculado": [
+    {
+      "de": "MAR, con go/fsim.go del otro equipo",
+      "dice": "La 3006 no para en 10^5000 pasos: 51279 nacimientos de cursor, 97 a mitad de separador, 16 trios; delante del trio hay 2 copias (15 veces) o 14 (1 vez)",
+      "limite": "saltos validados, no demostrados"
+    },
+    {
+      "de": "MAR",
+      "nuevo": true,
+      "dice": "Bloque vecino en los 97 nacimientos a mitad de separador de la 3006: serie de 2 copias 87, de 14 copias 7, de 254 copias 2, de 1022 copias 1. Nunca una sola copia.",
+      "donde": "gemela/lugar.py, resultados/gemela_q5000.txt",
+      "limite": "mismos saltos; solo mira el bloque vecino"
+    },
+    {
+      "de": "MAR",
+      "nuevo": true,
+      "dice": "Hasta 10^1400 (27 nacimientos), con toda la cinta izquierda: 24 veces solo hay 1 a (b a^2)^N; 3 veces hay ademas otras series, bloques sueltos (a^10, a^28, a^190) o, una vez, otro cursor varado",
+      "donde": "gemela/nacimientos.sh, resultados/nacimientos_1400.txt"
+    },
+    {
+      "de": "MAR",
+      "dice": "Las 23,5 millones de etapas sin defecto activo medidas en 4288 millones de registros tienen bloques >= 2 (salvo quiza el ultimo)",
+      "limite": "en cada etapa se miraron los 12 primeros nodos; la cinta entera, en 25 etapas"
+    },
+    {
+      "de": "otro equipo",
+      "dice": "En la gemela, los 124 nacimientos a mitad de separador hasta 10^7500 pasos caen en series de 2 (114) o 14 copias (10)",
+      "limite": "saltos validados, no demostrados"
+    }
+  ],
+  "invariantes_que_fallaron": {
+    "H1 la forma general no para": "refutada: hay cintas de esa forma que paran",
+    "H2 nunca se congela un 1": "refutada en la corrida real (registros 27080, 84018 y 30834986739)",
+    "H6 sin <1> S es cerrado": "refutada: unas 1000 creaciones en 2,3 millones de arranques",
+    "H8' etapas con bloques >= 2 es cerrada": "refutada: salen 352 de 300000 arranques, siempre por el borde izquierdo; ninguno de esos para",
+    "H4 con bloques >= 2 no para": "abierta: 0 paradas en 80 millones de arranques",
+    "razon_comun": "se sale de la clase cuando la zona se agota en el mismo registro en que un bloque llega a 0: una coincidencia de tamanos exactos"
+  },
+  "que_falta_para_decidir_que_no_para": [
+    {
+      "n": 1,
+      "que": "Quitar h1 y h2: L siempre devuelve la senal, o para por otro trio",
+      "dificultad": "local; se cree abordable por induccion; no intentado"
+    },
+    {
+      "n": 2,
+      "que": "Toda parada pasa por un trio con una sola copia",
+      "dificultad": "local; hoy es observacion: 90 hojas que paran lo cumplen o tienen seis unos; 8765 hojas abiertas"
+    },
+    {
+      "n": 3,
+      "que": "(B): en la corrida real nunca queda un cursor varado junto a un bloque de una sola copia",
+      "dificultad": "global; falta una idea, no computo"
+    }
+  ],
+  "si_la_maquina_para": "Los puntos anteriores no sirven. El otro equipo estima que una parada estaria mucho mas alla de 10^7500 pasos (heuristica, no demostrado).",
+  "correccion": "Se penso explicar por que los cursores varados nacen solo en las series de 2 y 14 copias. En la 3006 eso es falso: tambien nacen en series de 254 y 1022.",
+  "inferencia_sin_verificar": "Puede que nazcan en series solo por frecuencia: casi todos los separadores estan en series con cientos de cifras de repeticiones y los bloques sueltos son pocos. Si es asi, no hay regla de lugar y (B) se reduce a que no exista un bloque de una sola copia donde pueda quedar un cursor.",
+  "propuesta": {
+    "meta": "Un solo intento acotado a (B)",
+    "pasos": [
+      "Medir en toda la cinta, en cada nacimiento a mitad de separador, el bloque mas pequeno y todos los bloques sueltos",
+      "Con las reglas locales, averiguar que valores puede tomar un bloque suelto y si puede valer 1",
+      "Escribir el candidato a invariante y atacarlo con cintas que no sean de la corrida real, sobre todo en el borde izquierdo",
+      "Solo si aguanta, pasarlo a Lean"
+    ],
+    "parar_si": "aparece un bloque de una sola copia en posicion peligrosa, o el candidato no es cerrado por la misma coincidencia de tamanos",
+    "si_se_para": "la 3006 queda cerrada y se elige otra maquina"
+  },
+  "preguntas_para_el_chat_principal": [
+    "Puede un bloque suelto llegar a valer 1 lejos del cursor activo? De donde salen 10, 21, 28 y 190?",
+    "La cola renormaliza k -> 4k+6. Hay una clase cerrada bajo esa renormalizacion que excluya bloques de una sola copia?",
+    "Se puede evitar la coincidencia de tamanos exactos con congruencias (paridad, modulo 4 o modulo 3) de los bloques?",
+    "Sirve aqui algo de lo aprendido con la 151878 o con la 122751?",
+    "Vale la pena el intento, o es mejor pasar a otra maquina?"
+  ],
+  "reglas": [
+    "No enviar nada al otro equipo ni al foro sin permiso de MAR",
+    "El repositorio del otro equipo es de solo lectura",
+    "Nada se declara resuelto ni nuevo sin verificador y sin revisar antes si alguien ya lo hizo",
+    "Distinguir demostrado, calculado, observado e inferido, y decir de quien es cada cosa",
+    "No tocar experimentos/bb6/tienda/ ni la rama claude/sweet-davinci-rlw6kv desde este hilo",
+    "Si dos enfoques fallan por la misma razon, parar y preguntar a MAR"
+  ],
+  "donde": {
+    "repositorio": "Marrioairo/BROCKEND-ALGORIT",
+    "rama": "claude/peaceful-hypatia-pe17ti",
+    "carpeta": "bb6/contador3006",
+    "detalle": "ESPECIFICACION.md (hipotesis y resultados), comprobacion.json (afirmaciones para refutar), lean/Trio.lean",
+    "verificador": "LEAN=/ruta/a/lean bb6/contador3006/verificar.sh /ruta/a/busy-beaver-explorer",
+    "verificado": "10 de 10 desde un clon limpio en aa6d56b; despues solo cambiaron textos y JSON y se anadio la medida de nacimientos, que el verificador no cubre",
+    "otro_equipo": "fractal-geometry-explorer/busy-beaver-explorer, leido en 450443d28"
+  },
+  "no_verificado": [
+    "Que las corridas a 10^5000 y 10^7500 sean exactas: sus saltos no estan demostrados",
+    "Que no haya trabajo sobre la 3006 en ramas o PR del otro equipo que no se ven desde aqui",
+    "El foro de bbchallenge y busycoq no se han vuelto a revisar"
+  ]
+}

@@ -404,3 +404,19 @@ mismo obstáculo que H1, H4, H6 y H8': ninguna clase de cintas probada resultó 
 pase por un trío con una sola copia; el árbol deja 8.765 hojas abiertas. (3) La pieza (B). Según el README de la
 gemela, para (B) basta demostrar dónde nacen los tríos (solo en las series `(b a^2)^N` y `(b a^14)^N` del extremo
 izquierdo), sin importar cuándo. La recurrencia exacta del contador es el otro camino que proponen.
+
+## Después del cierre: dónde nacen los cursores varados en la 3006 (25 dic 2026)
+
+**Por qué.** La frase de arriba ("solo en las series `(b a^2)^N` y `(b a^14)^N`") es del otro equipo y habla de la corrida
+de la gemela. En la 3006 no se había contado. Es una medida exploratoria: no se escribió hipótesis antes.
+
+**Resultado (calculado con saltos validados, no demostrados).** `gemela/lugar.py` sobre `resultados/gemela_q5000.txt`:
+de 97 nacimientos a mitad de separador, el bloque vecino está en una serie de 2 copias en 87, de 14 en 7, de 254 en 2 y
+de 1022 en 1. **La frase no vale para la 3006.** Nunca hay una sola copia. Con la cinta izquierda entera
+(`gemela/nacimientos.sh`, `resultados/nacimientos_1400.txt`, 27 nacimientos hasta 10^1400), en 24 lo único que hay a la
+izquierda es `1 a (b a^2)^N`. En los otros 3 hay antes otras series, bloques sueltos (`b a^10`, `b a^28`, `b a^190`) o,
+una vez, otro cursor varado.
+
+**Inferencia.** Que nazcan en series puede ser solo frecuencia: casi todos los separadores están en series enormes y los
+bloques sueltos son pocos. Entonces no habría una regla de "en qué serie", y (B) tendría que ser: en esos nacimientos no
+existe un bloque de una sola copia donde pueda quedar un cursor.
