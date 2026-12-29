@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pruebas-apagadas",
+    "motivo": "Una prueba omitida o aislada deja el resto sin comprobar.",
+    "archivos": ["tests/*"],
+    "prohibido": "\\b(test|it|describe)\\.(skip|only|todo)\\b|\\b(skip|only|todo)\\s*:\\s*(true|['\"`])"
+  },
+  {
+    "id": "html-sin-escapar",
+    "motivo": "Insertar texto como HTML permite inyectar código en la página. Usa textContent.",
+    "archivos": ["src/*", "publico/*"],
+    "prohibido": "\\.(innerHTML|outerHTML)\\s*=|insertAdjacentHTML|document\\.write"
+  },
+  {
+    "id": "red-sin-proteccion",
+    "motivo": "Una llamada a la red sin tiempo máximo puede colgar la petición. Hazla dentro de `resistente`, en un adaptador.",
+    "archivos": ["src/index.js", "src/dominio/*", "src/aplicacion/*", "src/puertos/*"],
+    "prohibido": "\\bfetch\\((?!peticion)"
+  }
+]

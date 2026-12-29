@@ -192,6 +192,20 @@ class Guardia(Base):
                   "git log --grep=test", "perl -ne print a"):
             self.assertIsNone(self.decide(c), c)
 
+    def test_cambiar_lo_protegido_pide_permiso(self):
+        self.escribir(".fabrica/config.json", '{"protegido": ["features/*", "reglas.json"]}')
+        self.escribir("features/a.feature", "x")
+        self.escribir("reglas.json", "{}")
+
+        def editar(ruta):
+            r = self.hook("guardia", tool_name="Edit", tool_input={"file_path": str(self.repo / ruta)})
+            return r and r["hookSpecificOutput"]["permissionDecision"]
+        self.assertEqual(editar("features/a.feature"), "ask")
+        self.assertEqual(editar("features/../reglas.json"), "ask")
+        self.assertIsNone(editar("features/nuevo.feature"))
+        self.assertIsNone(editar("a.txt"))
+        self.assertIsNone(editar("../features/a.feature"))
+
     def test_protege_config_existente(self):
         def editar(ruta):
             return self.hook("guardia", tool_name="Write", tool_input={"file_path": str(self.repo / ruta)})

@@ -1,6 +1,6 @@
 ---
 name: ciclo
-description: Ciclo completo de desarrollo de la fábrica (diseñar con elefante y goldfish, construir con TDD, control de calidad, aprender). Úsalo cuando el diseño no está claro, afecta a varios componentes o es difícil de revertir. No para una función, un comando o una corrección acotados: cuesta unas tres veces más y ahí no mejora el resultado.
+description: "Ciclo completo de desarrollo de la fábrica (diseñar con elefante y goldfish, construir con TDD, control de calidad, aprender). Úsalo cuando el diseño no está claro, afecta a varios componentes o es difícil de revertir. No para una función, un comando o una corrección acotados: cuesta unas tres veces más y ahí no mejora el resultado."
 argument-hint: "[qué construir o corregir]"
 ---
 
