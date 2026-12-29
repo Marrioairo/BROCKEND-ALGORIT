@@ -1,0 +1,18 @@
+{
+  "extraKnownMarketplaces": {
+    "brockend": {
+      "source": {
+        "source": "github",
+        "repo": "Marrioairo/BROCKEND-ALGORIT"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "fabrica@brockend": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m unittest:*)"
+    ]
+  }
+}
