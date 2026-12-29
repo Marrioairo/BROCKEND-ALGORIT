@@ -216,6 +216,10 @@ class Guardia(Base):
         self.addCleanup(shutil.rmtree, atajo.parent)
         atajo.symlink_to(self.repo)
         self.assertEqual(editar(atajo / "reglas.json"), "ask")
+        shutil.rmtree(self.repo / "features")
+        self.escribir("comun/a.feature", "x")
+        (self.repo / "features").symlink_to("comun")
+        self.assertEqual(editar(atajo / "features/a.feature"), "ask")
         self.escribir(".fabrica/config.json", '{"modo": "revision", "protegido": ["features/*"]}')
         self.assertEqual(editar("features/a.feature"), "deny")
 
