@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -191,6 +192,43 @@ class Guardia(Base):
         for c in ("docker compose ps", "sed -n 1,9p a.py", "cargo fmt --check", "gofmt -l .", "npm view x",
                   "git log --grep=test", "perl -ne print a"):
             self.assertIsNone(self.decide(c), c)
+
+    def test_cambiar_lo_protegido_pide_permiso(self):
+        self.escribir(".fabrica/config.json", '{"protegido": ["features/*", "reglas.json"]}')
+        self.escribir("features/a.feature", "x")
+        self.escribir("reglas.json", "{}")
+
+        def editar(ruta):
+            r = self.hook("guardia", tool_name="Edit", tool_input={"file_path": str(self.repo / ruta)})
+            return r and r["hookSpecificOutput"]["permissionDecision"]
+        self.assertEqual(editar("features/a.feature"), "ask")
+        self.assertEqual(editar("features/../reglas.json"), "ask")
+        self.assertIsNone(editar("features/nuevo.feature"))
+        self.assertIsNone(editar("a.txt"))
+        self.assertIsNone(editar("../features/a.feature"))
+        self.escribir("comun/r.json", "{}")
+        (self.repo / "reglas.json").unlink()
+        (self.repo / "reglas.json").symlink_to("comun/r.json")
+        self.assertEqual(editar("reglas.json"), "ask")
+        (self.repo / "alias").symlink_to("features/a.feature")
+        self.assertEqual(editar("alias"), "ask")
+        atajo = Path(tempfile.mkdtemp()) / "atajo"
+        self.addCleanup(shutil.rmtree, atajo.parent)
+        atajo.symlink_to(self.repo)
+        self.assertEqual(editar(atajo / "reglas.json"), "ask")
+        shutil.rmtree(self.repo / "features")
+        self.escribir("comun/a.feature", "x")
+        (self.repo / "features").symlink_to("comun")
+        self.assertEqual(editar(atajo / "features/a.feature"), "ask")
+        (self.repo / "comun/b").write_text("x")
+        (self.repo / "comun/a.feature").unlink()
+        (self.repo / "features").unlink()
+        (self.repo / "features").mkdir()
+        (self.repo / "features/a.feature").symlink_to("../comun/b")
+        (self.repo / "otra").symlink_to("features")
+        self.assertEqual(editar("otra/a.feature"), "ask")
+        self.escribir(".fabrica/config.json", '{"modo": "revision", "protegido": ["features/*"]}')
+        self.assertEqual(editar("features/a.feature"), "deny")
 
     def test_protege_config_existente(self):
         def editar(ruta):

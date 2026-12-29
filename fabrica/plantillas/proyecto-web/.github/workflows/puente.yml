@@ -1,0 +1,106 @@
+name: Puente
+run-name: puente ${{ inputs.trabajo }}
+
+# Lo lanza el servidor MCP cuando un agente pide una auditoría o una vista previa.
+# Corre desde la rama principal: ni el flujo ni las herramientas son los del cambio.
+on:
+  workflow_dispatch:
+    inputs:
+      trabajo: { description: Identificador del puente, required: true, type: string }
+      orden: { description: Qué se hace, required: true, type: choice, options: [validar, auditar, desplegar] }
+      referencia: { description: Rama o commit, required: true, type: string }
+
+permissions:
+  contents: read
+
+env:
+  NO_COLOR: "1"
+
+jobs:
+  # Ejecuta código del cambio, así que no tiene ningún secreto.
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      commit: ${{ steps.preparar.outputs.commit }}
+    steps:
+      - &base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: base, fetch-depth: 0, persist-credentials: false }
+      - name: Fusionar el cambio con la rama principal
+        id: preparar
+        env:
+          REFERENCIA: ${{ inputs.referencia }}
+        run: |
+          commit="$(git -C base rev-parse --verify -q --end-of-options "refs/remotes/origin/$REFERENCIA^{commit}" ||
+            git -C base rev-parse --verify -q --end-of-options "$REFERENCIA^{commit}")" ||
+            { echo "No existe esa rama o commit en GitHub." > resumen; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          git -C base worktree add -q --detach ../cambio HEAD
+          git -C cambio -c user.name=puente -c user.email=puente@localhost merge -q --no-edit "$commit" ||
+            { echo "El cambio choca con la rama principal; actualízalo." > resumen; exit 1; }
+      - name: Reglas
+        run: node base/herramientas/validar.js cambio --recien-bajada | tee resumen
+        shell: bash
+      # Si uno de estos pasos falla, su salida es el resumen: quien pidió el trabajo tiene que saber qué arreglar.
+      - name: Dependencias
+        if: inputs.orden != 'validar'
+        run: |
+          trap 'tail -c 3000 paso > resumen' ERR
+          npm ci --ignore-scripts --prefix base > paso 2>&1
+          npm ci --ignore-scripts --prefix cambio > paso 2>&1
+      - name: Escenarios
+        if: inputs.orden != 'validar'
+        run: node base/herramientas/auditar.js --base base --candidato cambio | tee resumen
+        shell: bash
+      - name: Comprobar que se puede desplegar
+        if: inputs.orden != 'validar'
+        run: |
+          trap 'tail -c 3000 paso > resumen' ERR
+          node base/herramientas/empaquetar.js --base base --candidato cambio --salida paquete > paso 2>&1
+      # Sin caracteres de control: un salto de línea disfrazado podría simular las marcas.
+      - &resultado
+        name: Resultado
+        if: always()
+        run: printf '<<<RESUMEN\n%s\nRESUMEN>>>\n' "$(head -c 6000 resumen 2>/dev/null | tr -d '\000-\010\013-\037')"
+
+  # Aquí está el token, así que no se ejecuta nada del cambio: se empaqueta y se sube.
+  desplegar:
+    needs: comprobar
+    if: inputs.orden == 'desplegar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: vista-previa
+    steps:
+      - *base
+      - name: Preparar la misma versión que se auditó
+        env:
+          COMMIT: ${{ needs.comprobar.outputs.commit }}
+        run: |
+          trap 'tail -c 3000 paso > resumen' ERR
+          exec > paso 2>&1
+          git -C base worktree add -q --detach ../cambio HEAD
+          git -C cambio -c user.name=puente -c user.email=puente@localhost merge -q --no-edit "$COMMIT"
+          node base/herramientas/validar.js cambio --recien-bajada
+          npm ci --ignore-scripts --prefix base
+          npm ci --ignore-scripts --prefix cambio
+          node base/herramientas/empaquetar.js --base base --candidato cambio --salida paquete
+      - name: Desplegar
+        id: vista
+        working-directory: paquete
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NOMBRE: puente-${{ needs.comprobar.outputs.commit }}
+        run: |
+          trap '{ echo "Cloudflare no aceptó la vista previa:"; tail -c 3000 ../paso; } > ../resumen' ERR
+          node ../base/node_modules/wrangler/bin/wrangler.js preview --config wrangler.json --name "${NOMBRE:0:19}" --json > ../vista.json 2> ../paso
+          url="$(jq -er '.preview.urls[0]' ../vista.json)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf 'Vista previa: %s\nSe llama %s\n' "$url" "${NOMBRE:0:19}" > ../resumen
+      - name: Escenarios contra la vista previa
+        env:
+          URL: ${{ steps.vista.outputs.url }}
+        run: node base/herramientas/auditar.js --base base --url "$URL" | tee -a resumen
+        shell: bash
+      - *resultado

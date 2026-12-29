@@ -448,6 +448,17 @@ def riesgo_revision(raiz, config):
     return "sube código sensible sin revisión independiente" if version else None
 
 
+def relativas(raiz, *rutas):
+    """Cómo se llama cada ruta desde el proyecto, aunque se haya llegado a él por un enlace.
+
+    Solo se resuelve hasta la raíz: por debajo el protegido puede ser un enlace.
+    """
+    for ruta in rutas:
+        for base in ruta.parents:
+            if base.resolve() == raiz:
+                yield ruta.relative_to(base).as_posix()
+
+
 def guardia(entrada):
     datos = entrada.get("tool_input") or {}
     raiz = raiz_proyecto(entrada).resolve()
@@ -466,6 +477,7 @@ def guardia(entrada):
             motivos.append(riesgo_revision(raiz, config))
         motivo = "; ".join(dict.fromkeys(filter(None, motivos)))
     elif ruta:
+        escrita = Path(os.path.abspath(ruta))  # sin seguir enlaces: el protegido puede ser uno
         ruta = Path(ruta).resolve()
         carpeta = raiz / ".fabrica"
         if ruta == carpeta / "config.json":
@@ -473,6 +485,10 @@ def guardia(entrada):
                 motivo = "cambia las verificaciones que controlan la calidad de este proyecto"
         elif revision and raiz in ruta.parents and carpeta not in ruta.parents:
             prohibido = "en modo revisión no se edita el código: propón el cambio en el informe"
+        elif ruta.is_file() and any(coincide(r, config.get("protegido") or [])
+                                    for r in relativas(raiz, ruta, escrita,
+                                                       escrita.parent.resolve() / escrita.name)):
+            motivo = "cambia un escenario, una regla o un control protegido; lo aprueba una persona"
     if motivo or prohibido:
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                        "permissionDecision": "deny" if prohibido else "ask",

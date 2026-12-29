@@ -26,6 +26,7 @@ Destino: $ARGUMENTS (si está vacío, el proyecto actual).
 - `verificar`: nombre → comando. Corren cada vez que el agente termina con cambios; deja lo lento para CI.
 - `tdd` (opcional): si cambia `codigo` y ninguna de `pruebas`, avisa una vez por sesión. Los patrones se comparan con la ruta desde la raíz y `*` incluye subcarpetas. `marcas` son textos que, si aparecen en líneas nuevas, cuentan como prueba; sirve para pruebas dentro del propio archivo, como `#[test]` en Rust.
 - `sensible`: patrones del código que exige revisión independiente. Se parte del commit con que empezó la sesión y de lo que ya está en la rama principal remota. Si cambia, el agente no termina sin lanzar `fabrica:revisor` sobre esa versión o avisar de que falta, y `git push` pide confirmación. No cuentan los archivos de `tdd.pruebas`. Vacío lo desactiva.
+- `protegido`: patrones de archivos que el agente no cambia sin permiso, como los escenarios de aceptación. Crear uno nuevo no pregunta. Desde la terminal no se detecta: lo que obliga es una auditoría que use los de la rama principal, como la de `fabrica:proyecto-web`.
 - `modo`: `"revision"` bloquea editar, compilar y ejecutar pruebas, y apaga la puerta de calidad. Para proyectos que programa otro equipo.
 - `publico`: `true` pide confirmación antes de cada `git push`.
 - `tiempo_max`: segundos en total para todas las verificaciones (300 por defecto, tope 840).

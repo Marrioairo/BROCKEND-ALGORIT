@@ -1,0 +1,81 @@
+name: Vista previa
+
+# Corre siempre con el flujo y las herramientas de la rama principal, nunca con los del cambio. Por eso el
+# entorno `vista-previa` se puede limitar a `main`: una rama no puede leer sus secretos.
+# Apagado hasta que exista la variable VISTA_PREVIA=si.
+on:
+  workflow_run:
+    workflows: [Auditoría]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    if: >-
+      vars.VISTA_PREVIA == 'si' && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: vista-previa
+    concurrency: vista-${{ github.event.workflow_run.pull_requests[0].number }}
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      AUDITADO: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: base, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: cambio, ref: "refs/pull/${{ github.event.workflow_run.pull_requests[0].number }}/merge", fetch-depth: 2, persist-credentials: false }
+      - name: Comprobar que es la versión auditada
+        run: test "$(git -C cambio rev-parse HEAD^2)" = "$AUDITADO"
+      # Nada de esto ejecuta código del cambio: las dependencias salen del registro y sin guiones.
+      - run: node base/herramientas/validar.js cambio --recien-bajada
+      - run: npm ci --ignore-scripts --prefix base && npm ci --ignore-scripts --prefix cambio
+      - run: node base/herramientas/empaquetar.js --base base --candidato cambio --salida paquete
+      # El token solo ve el paquete: un archivo ya unido, los estáticos y la configuración de la rama principal.
+      - name: Desplegar
+        id: vista
+        working-directory: paquete
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node ../base/node_modules/wrangler/bin/wrangler.js preview --config wrangler.json --name "pr-$PR" --json > ../vista.json
+          url="$(jq -er '.preview.urls[0]' ../vista.json)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Escenarios contra la vista previa
+        env:
+          URL: ${{ steps.vista.outputs.url }}
+        run: node base/herramientas/auditar.js --base base --url "$URL" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.vista.outputs.url }}
+          REPO: ${{ github.repository }}
+        run: gh pr comment "$PR" --repo "$REPO" --edit-last --create-if-none --body "Vista previa de ${AUDITADO:0:7}, abierta a quien tenga el enlace - $URL"
+
+  limpiar:
+    if: vars.VISTA_PREVIA == 'si' && github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: vista-previa
+    concurrency: vista-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: base, persist-credentials: false }
+      - run: npm ci --ignore-scripts
+        working-directory: base
+      - run: node_modules/wrangler/bin/wrangler.js preview delete --name "pr-${{ github.event.pull_request.number }}" --skip-confirmation || echo "::warning::No se pudo borrar la vista previa; quizá nunca la hubo"
+        working-directory: base
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

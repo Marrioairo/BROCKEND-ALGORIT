@@ -1,0 +1,21 @@
+{
+  "verificar": {
+    "reglas": "npm run -s validar",
+    "lint": "npm run -s lint",
+    "pruebas": "npm run -s pruebas",
+    "escenarios": "npm run -s escenarios"
+  },
+  "tdd": { "codigo": ["src/*"], "pruebas": ["tests/*", "features/*"], "marcas": [] },
+  "sensible": ["src/adaptadores/*", "herramientas/*", ".github/*"],
+  "protegido": [
+    "features/*",
+    "herramientas/*",
+    ".github/*",
+    ".fabrica/config.json",
+    ".fabrica/reglas.json",
+    "cucumber.json",
+    "eslint.config.js",
+    "wrangler.json"
+  ],
+  "tiempo_max": 300
+}

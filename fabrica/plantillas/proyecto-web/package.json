@@ -1,0 +1,27 @@
+{
+  "name": "proyecto-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "construir": "node herramientas/construir.js",
+    "validar": "node herramientas/validar.js .",
+    "lint": "eslint .",
+    "pruebas": "node --test 'tests/*.test.js'",
+    "escenarios": "node herramientas/auditar.js --base . --candidato .",
+    "local": "npm run construir && wrangler dev",
+    "todo": "npm run validar && npm run lint && npm run pruebas && npm run escenarios"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "semver": "7.8.6"
+  }
+}

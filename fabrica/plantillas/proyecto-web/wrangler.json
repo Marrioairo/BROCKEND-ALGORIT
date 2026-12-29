@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "proyecto-web",
+  "main": "src/index.js",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "vars": { "FUENTE_AVISOS": "", "TIEMPO_MAXIMO_MS": "2000" },
+  "previews": { "vars": { "FUENTE_AVISOS": "", "TIEMPO_MAXIMO_MS": "2000" } }
+}

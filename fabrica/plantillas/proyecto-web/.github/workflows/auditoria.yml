@@ -1,0 +1,62 @@
+name: Auditoría
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auditoria-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # No ejecuta nada del cambio: solo lo compara con la rama principal, con las herramientas de esta.
+  clasificar:
+    if: github.event.pull_request.head.repo.full_name == github.repository # desde una copia ajena no se puede etiquetar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # `cambio` es el resultado de fusionar; `base`, la rama principal justo antes.
+      - &cambio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: cambio, fetch-depth: 2, persist-credentials: false }
+      - &base
+        run: git -C cambio worktree add --detach ../base HEAD^1
+      - name: Clasificar el riesgo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          r="$(node base/herramientas/clasificar.js --base base --candidato cambio)"
+          clase="$(jq -r .clase <<<"$r")"
+          gh label create bajo-riesgo --repo "$REPO" --color 1f5fa8 --force
+          if [ "$clase" = textos ]; then
+            gh pr edit "$PR" --repo "$REPO" --add-label bajo-riesgo
+            echo "**Bajo riesgo.** Piloto en modo sombra: con la fusión automática activa, este cambio se habría fusionado solo si todo pasa." >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh pr edit "$PR" --repo "$REPO" --remove-label bajo-riesgo
+            { echo "**Lo decide una persona:**"; jq -r .motivo <<<"$r"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Ejecuta código del cambio, así que no tiene ningún secreto.
+  auditoria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *cambio
+      - *base
+      - name: Reglas, antes de instalar nada
+        run: node base/herramientas/validar.js cambio --recien-bajada
+      - run: npm ci --ignore-scripts --prefix base && npm ci --ignore-scripts --prefix cambio
+      - name: Escenarios de la rama principal
+        run: node base/herramientas/auditar.js --base base --candidato cambio | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # activa pipefail: un fallo de la auditoría no se pierde en el `tee`
+      - run: node_modules/.bin/eslint . && node --test 'tests/*.test.js'
+        working-directory: cambio
+      - run: node base/herramientas/empaquetar.js --base base --candidato cambio --salida paquete
