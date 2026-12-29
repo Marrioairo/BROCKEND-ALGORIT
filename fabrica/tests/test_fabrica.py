@@ -220,6 +220,13 @@ class Guardia(Base):
         self.escribir("comun/a.feature", "x")
         (self.repo / "features").symlink_to("comun")
         self.assertEqual(editar(atajo / "features/a.feature"), "ask")
+        (self.repo / "comun/b").write_text("x")
+        (self.repo / "comun/a.feature").unlink()
+        (self.repo / "features").unlink()
+        (self.repo / "features").mkdir()
+        (self.repo / "features/a.feature").symlink_to("../comun/b")
+        (self.repo / "otra").symlink_to("features")
+        self.assertEqual(editar("otra/a.feature"), "ask")
         self.escribir(".fabrica/config.json", '{"modo": "revision", "protegido": ["features/*"]}')
         self.assertEqual(editar("features/a.feature"), "deny")
 

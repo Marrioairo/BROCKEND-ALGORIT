@@ -486,7 +486,8 @@ def guardia(entrada):
         elif revision and raiz in ruta.parents and carpeta not in ruta.parents:
             prohibido = "en modo revisión no se edita el código: propón el cambio en el informe"
         elif ruta.is_file() and any(coincide(r, config.get("protegido") or [])
-                                    for r in relativas(raiz, ruta, escrita)):
+                                    for r in relativas(raiz, ruta, escrita,
+                                                       escrita.parent.resolve() / escrita.name)):
             motivo = "cambia un escenario, una regla o un control protegido; lo aprueba una persona"
     if motivo or prohibido:
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
