@@ -468,6 +468,7 @@ def guardia(entrada):
     elif ruta:
         escrita = Path(os.path.abspath(ruta))  # sin seguir enlaces: el protegido puede ser uno
         ruta = Path(ruta).resolve()
+        por_carpeta = escrita.parent.resolve() / escrita.name  # se llegó al proyecto por un enlace
         carpeta = raiz / ".fabrica"
         if ruta == carpeta / "config.json":
             if ruta.is_file():
@@ -476,7 +477,7 @@ def guardia(entrada):
             prohibido = "en modo revisión no se edita el código: propón el cambio en el informe"
         elif ruta.is_file() and any(
                 coincide(r.relative_to(raiz).as_posix(), config.get("protegido") or [])
-                for r in (ruta, escrita) if raiz in r.parents):
+                for r in (ruta, escrita, por_carpeta) if raiz in r.parents):
             motivo = "cambia un escenario, una regla o un control protegido; lo aprueba una persona"
     if motivo or prohibido:
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse",

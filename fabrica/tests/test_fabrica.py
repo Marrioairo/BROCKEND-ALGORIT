@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -209,6 +210,12 @@ class Guardia(Base):
         (self.repo / "reglas.json").unlink()
         (self.repo / "reglas.json").symlink_to("comun/r.json")
         self.assertEqual(editar("reglas.json"), "ask")
+        (self.repo / "alias").symlink_to("features/a.feature")
+        self.assertEqual(editar("alias"), "ask")
+        atajo = Path(tempfile.mkdtemp()) / "atajo"
+        self.addCleanup(shutil.rmtree, atajo.parent)
+        atajo.symlink_to(self.repo)
+        self.assertEqual(editar(atajo / "reglas.json"), "ask")
         self.escribir(".fabrica/config.json", '{"modo": "revision", "protegido": ["features/*"]}')
         self.assertEqual(editar("features/a.feature"), "deny")
 
