@@ -205,6 +205,12 @@ class Guardia(Base):
         self.assertIsNone(editar("features/nuevo.feature"))
         self.assertIsNone(editar("a.txt"))
         self.assertIsNone(editar("../features/a.feature"))
+        self.escribir("comun/r.json", "{}")
+        (self.repo / "reglas.json").unlink()
+        (self.repo / "reglas.json").symlink_to("comun/r.json")
+        self.assertEqual(editar("reglas.json"), "ask")
+        self.escribir(".fabrica/config.json", '{"modo": "revision", "protegido": ["features/*"]}')
+        self.assertEqual(editar("features/a.feature"), "deny")
 
     def test_protege_config_existente(self):
         def editar(ruta):
